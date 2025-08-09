@@ -1,7 +1,8 @@
+import RequestPage from "pages/request";
 
 export const App = () => {
 
   return <>
-      <h1 />
+      <RequestPage/>
   </>;
 };
