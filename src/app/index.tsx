@@ -1,8 +1,8 @@
-import RequestPage from "pages/request";
+import RequesterPage from "pages/requester";
 
 export const App = () => {
 
   return <>
-      <RequestPage/>
+      <RequesterPage/>
   </>;
 };
