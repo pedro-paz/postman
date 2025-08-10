@@ -14,6 +14,7 @@ export const mainConfig: Configuration = {
     rules,
   },
   plugins,
+  target:"electron-main",
   resolve: {
     extensions: ['.js', '.ts', '.jsx', '.tsx', '.css', '.scss', '.json'],
     modules: [path.resolve(__dirname, 'src'), 'node_modules'] 
