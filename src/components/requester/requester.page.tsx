@@ -2,65 +2,63 @@ import { ChangeEvent, KeyboardEvent, useState } from "react"
 import { useServices } from "providers/service.provider";
 import RequestResponse from "models/response";
 import styles from "./requester.module.scss"
+import Endpoint from "models/requester/endpoint";
+import Method from "models/requester/method";
 
 const RequesterPage = () => {
     const { requesterService } = useServices();
-
-    const [form, setForm] = useState({
-        operation: 'GET',
-        url: '',
-        response: null as RequestResponse,
-    });
-
-    const [headers, setHeaders] = useState([{header:'', value:''}]);
-
-    const onOperationChanged = (event: ChangeEvent<HTMLSelectElement>) => {
-        setForm({...form, operation: event.currentTarget.value})
+    const [ endpoint, setEndpoint] = useState(new Endpoint(
+        "https://imdb236.p.rapidapi.com/api/imdb/search?type=movie&genre=Drama&rows=25&sortOrder=ASC&sortField=id", 
+        Method.GET,
+        [
+            {key: "x-rapidapi-host", value:"imdb236.p.rapidapi.com"},
+            {key: "x-rapidapi-key", value:"701bd9ce85msh852ee44f9f26a47p190637jsn88952a39f929"},
+        ]
+    ));
+    const [ response, setResponse] = useState(new RequestResponse());
+    
+    const onMethodChanged = (event: ChangeEvent<HTMLSelectElement>) => {
+        const method = event.currentTarget.value as Method;
+        setEndpoint({...endpoint, method })
     }
 
     const onUrlChanged = (event: ChangeEvent<HTMLInputElement>) => {
-        setForm({...form, url: event.currentTarget.value})
+        setEndpoint({...endpoint, url: event.currentTarget.value})
     }
 
-    const onSendButtonClicked = async () => {
-        const temp = {} as { [header: string]: string };
-        headers
-            .filter(x => x.header && x.header?.trim() != "")
-            .forEach(x => temp[x.header] = x.value)
-        
-        const response = await requesterService.performRequest(
-            form.url, 
-            form.operation,
-            temp
-        );
-        setForm({...form, response});
+    const onSendButtonClicked = async () => {       
+        const result = await requesterService.performRequest(endpoint);
+        setResponse(result)
     }
 
     const onHeaderKeyUp = (e:KeyboardEvent<HTMLInputElement>, i:number) => {        
-        if (i == headers.length - 1 && e.currentTarget.value.length > 0){
-            setHeaders([...headers, {header: "", value: ""}])
+        if (i == endpoint.headers.length - 1 && e.currentTarget.value.length > 0){
+            setEndpoint({...endpoint, headers: [...endpoint.headers, {key: "", value: ""}]})
         }            
     }
 
-    const onHeaderChange = (e:ChangeEvent<HTMLInputElement>, i:number, property:'header'|'value') => {        
+    const onHeaderChange = (e:ChangeEvent<HTMLInputElement>, i:number, property: 'value' | 'key') => {    
+        const {headers} = endpoint;
         headers[i][property] = e.currentTarget.value
-        setHeaders([...headers]);
+        setEndpoint({...endpoint, headers: [...headers]})
+
     }
     
     const onRemoveHeaderButtonClicked = (index:number) => {
-        setHeaders([...headers.filter((x,i) => i != index)])
+        const {headers} = endpoint;
+        setEndpoint({...endpoint, headers: [...headers.filter((x,i) => i != index)]})
     }
 
     return <>
         <div style={{display:"flex"}}>
-            <select value={form.operation} onChange={onOperationChanged}>
-                <option value="GET">GET</option>
-                <option value="POST">POST</option>
-                <option value="PATCH">PATCH</option>
+            <select value={endpoint.method} onChange={onMethodChanged}>
+                {Object.keys(Method).map(x => 
+                    <option value={x}>{x}</option>
+                )}
             </select>
             <input  
                 onChange={onUrlChanged}
-                value={form.url}
+                value={endpoint.url}
                 placeholder="URL"
                 style={{flexGrow:1}}
             />
@@ -75,16 +73,27 @@ const RequesterPage = () => {
                 </tr>
             </thead>
             <tbody>
-                {headers.map(({header, value}, i) => {
+                {endpoint.headers.map(({key, value}, i) => {
                     return <tr key={i}>
                         <td>
-                            <input style={{width:'100%', padding:0}} value={header} onChange={(e) => onHeaderChange(e,i,'header')} onKeyUp={(e) => onHeaderKeyUp(e,i)}/>
+                            <input 
+                                style={{width:'100%', padding:0}} 
+                                value={key} 
+                                onChange={(e) => onHeaderChange(e,i,'key')} 
+                                onKeyUp={(e) => onHeaderKeyUp(e,i)}
+                            />
                         </td>
                         <td>
-                            <input style={{width:'100%', padding:0}} value={value} onChange={(e) => onHeaderChange(e,i,'value')} onKeyUp={(e) => onHeaderKeyUp(e,i)}  />
+                            <input 
+                                style={{width:'100%', padding:0}} 
+                                value={value} onChange={(e) => onHeaderChange(e,i,'value')} 
+                                onKeyUp={(e) => onHeaderKeyUp(e,i)}  
+                            />
                         </td>
                         <td style={{width:0}}>
-                            {i < headers.length - 1 ? <button onClick={() => onRemoveHeaderButtonClicked(i)}>X</button> : null}
+                            {i < endpoint.headers.length - 1 ? 
+                                <button onClick={() => onRemoveHeaderButtonClicked(i)}>X</button> : 
+                                null}
                         </td>
                     </tr>
                 })}
@@ -93,8 +102,8 @@ const RequesterPage = () => {
         <div>
             <textarea
                 placeholder="Response"
-                value={JSON.stringify(form.response?.body, null, 4)}
                 disabled 
+                value={response.body}
                 style={{
                     width:'100%',
                     padding:'0',

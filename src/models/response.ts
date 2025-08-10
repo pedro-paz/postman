@@ -1,4 +1,4 @@
-interface RequestResponse {
+class RequestResponse {
     status: number;
     body: string;
 }
