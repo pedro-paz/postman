@@ -1,10 +1,10 @@
 import { ChangeEvent, KeyboardEvent, useState } from "react"
-// import { useServices } from "providers/service.provider";
+import { useServices } from "providers/service.provider";
 import RequestResponse from "models/response";
 import styles from "./requester.module.scss"
 
 const RequesterPage = () => {
-    // const { requesterService } = useServices();
+    const { requesterService } = useServices();
 
     const [form, setForm] = useState({
         operation: 'GET',
@@ -28,12 +28,12 @@ const RequesterPage = () => {
             .filter(x => x.header && x.header?.trim() != "")
             .forEach(x => temp[x.header] = x.value)
         
-        // const response = await requesterService.performRequest(
-        //     form.url, 
-        //     form.operation,
-        //     temp
-        // );
-        // setForm({...form, response});
+        const response = await requesterService.performRequest(
+            form.url, 
+            form.operation,
+            temp
+        );
+        setForm({...form, response});
     }
 
     const onHeaderKeyUp = (e:KeyboardEvent<HTMLInputElement>, i:number) => {        

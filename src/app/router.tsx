@@ -1,15 +1,15 @@
 import RequesterPage from "pages/requester";
 import SettingsPage from "pages/settings";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { HashRouter, Route, Routes } from "react-router-dom";
 
 const AppRouter = () => {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/"         element={<RequesterPage/>} />
+    <HashRouter >
+      <Routes >
+        <Route path="/" element={<RequesterPage/>} />
         <Route path="/settings" element={<SettingsPage/>} />
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 };
 

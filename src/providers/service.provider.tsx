@@ -1,5 +1,5 @@
 import React, { createContext, PropsWithChildren, useContext } from "react";
-import IRequesterService from "../interfaces/requester.service";
+import IRequesterService from "interfaces/requester.service";
 
 interface ServicesHook {
   requesterService: IRequesterService;
