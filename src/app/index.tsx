@@ -1,8 +1,8 @@
-import RequesterPage from "pages/requester";
+import AppRouter from "./router";
 
 export const App = () => {
 
   return <>
-      <RequesterPage/>
+      <AppRouter />
   </>;
 };
