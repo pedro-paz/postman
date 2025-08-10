@@ -1,4 +1,4 @@
-- [React Bulletproof](https://github.com/alan2207/bulletproof-react)
+- [Folder Structure](https://profy.dev/article/react-folder-structure)
 
 - [Electron Forge](https://www.electronforge.io)
 
