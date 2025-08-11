@@ -1,10 +1,8 @@
 import Endpoint from "./endpoint";
-import Method from "../../constants/method";
 
-class Collection {
+interface Collection {
     id: string;
     name: string;
-    method: Method;
     endpoints: Endpoint[];
 }
 

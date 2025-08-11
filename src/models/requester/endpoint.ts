@@ -1,15 +1,12 @@
 import Method from "constants/method";
 import Header from "./header";
 
-class Endpoint {
-    constructor(url: string, method: Method, headers: Header[]){
-        this.method = method;
-        this.headers = headers
-        this.url = url;  
-    }
-    url: string;
-    method: Method;
-    headers: Header[]
+interface Endpoint {
+    url: string, 
+    method: Method, 
+    headers: Header[],
+    name: string, 
+    id: string
 }
 
 export default Endpoint;

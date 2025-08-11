@@ -1,8 +1,10 @@
 import React, { createContext, PropsWithChildren, useContext } from "react";
 import IRequesterService from "interfaces/requester.service";
+import IStorageService from "interfaces/storage.service";
 
 interface ServicesHook {
   requesterService: IRequesterService;
+  storageService: IStorageService;
 }
 
 const ServicesContext = createContext<ServicesHook>(null);

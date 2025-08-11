@@ -1,4 +1,5 @@
 interface Header {
+    id: string;
     key: string;
     value: string;
 }

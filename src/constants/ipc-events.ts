@@ -1,5 +1,8 @@
 enum IpcEvent {
-    fetch = "fetch"
+    Fetch = "fetch",
+    SetElectronStore = "set-electron-store",
+    GetElectronStore = "get-electron-store",
+
 } 
 
 export default IpcEvent;

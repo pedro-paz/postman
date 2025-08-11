@@ -1,22 +1,14 @@
 import IStorageService from "interfaces/storage.service";
-import Store from 'electron-store'
+import { ipcRenderer } from "electron";
+import IpcEvent from "constants/ipc-events";
 class ElectronStoreService implements IStorageService {
-    private store: Store<Record<string, unknown>>;
-
-    constructor(){
-        this.store = new Store();
+    async add<T>(namespace: string, data: T): Promise<boolean> {
+        await ipcRenderer.invoke(IpcEvent.SetElectronStore,[{namespace, data}])
+        return true
     }
-    add<T>(namespace: string, data: T): boolean {
-        try{
-            this.store.set(namespace, data);
-            return true;
-        }
-        catch(e){
-            return false
-        }
-    }
-    get<T>(namespace: string): T {
-        return this.store.get(namespace) as T;
+    async get<T>(namespace: string): Promise<T> {
+        const data = await ipcRenderer.invoke(IpcEvent.GetElectronStore, [{ namespace }]);
+        return data as T;
     }
 }
 

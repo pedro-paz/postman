@@ -11,7 +11,7 @@ class RequesterService implements IRequesterService {
             .map(({key,value}) => ({[key]: value})))
         const {url, method} = endpoint;
 
-        const result = await ipcRenderer.invoke(IpcEvent.fetch,
+        const result = await ipcRenderer.invoke(IpcEvent.Fetch,
             [{ url, request: { method, headers} }]
         )
 
