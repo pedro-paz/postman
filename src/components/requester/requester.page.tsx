@@ -1,9 +1,9 @@
 import { ChangeEvent, KeyboardEvent, useState } from "react"
 import { useServices } from "providers/service.provider";
-import RequestResponse from "models/response";
+import RequestResponse from "models/requester/response";
 import styles from "./requester.module.scss"
 import Endpoint from "models/requester/endpoint";
-import Method from "models/requester/method";
+import Method from "constants/method";
 
 const RequesterPage = () => {
     const { requesterService } = useServices();
@@ -15,8 +15,9 @@ const RequesterPage = () => {
             {key: "x-rapidapi-key", value:"701bd9ce85msh852ee44f9f26a47p190637jsn88952a39f929"},
         ]
     ));
+
     const [ response, setResponse] = useState(new RequestResponse());
-    
+
     const onMethodChanged = (event: ChangeEvent<HTMLSelectElement>) => {
         const method = event.currentTarget.value as Method;
         setEndpoint({...endpoint, method })

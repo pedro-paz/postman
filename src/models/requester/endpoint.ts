@@ -1,4 +1,4 @@
-import Method from "models/requester/method";
+import Method from "constants/method";
 import Header from "./header";
 
 class Endpoint {

@@ -1,5 +1,5 @@
 import Endpoint from "./endpoint";
-import Method from "./method";
+import Method from "../../constants/method";
 
 class Collection {
     id: string;
