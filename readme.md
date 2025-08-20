@@ -6,3 +6,5 @@
 
 - [TestAPI](https://rapidapi.com)
 
+- [RTK](https://medium.com/geekculture/redux-revisited-react-typescript-redux-toolkit-5c813553b535)
+

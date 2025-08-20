@@ -1,112 +1,126 @@
-import { ChangeEvent, KeyboardEvent, useState } from "react"
+import { ChangeEvent, KeyboardEvent, useEffect, useState } from "react"
 import { useServices } from "app/providers/service.provider";
 import RequestResponse from "models/requester/response";
 import styles from "./endpoint.module.scss"
 import Endpoint from "models/requester/endpoint";
 import Method from "constants/method";
 import Utils from "utils";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "state/store";
 
 const EndpointComponent = () => {
     const { requesterService } = useServices();
-    const [ endpoint, setEndpoint] = useState({} as Endpoint);
-    const [ response, setResponse] = useState(new RequestResponse());
+    const [ editEndpoint, setEditEndpoint ] = useState({} as Endpoint);
+    const [ response, setResponse ] = useState(new RequestResponse());
+    const savedEndpoint = useSelector((state: RootState) => state.endpoint?.currentEndpoint)
+    const dispatch = useDispatch();
+
+    useEffect(() => {
+        setEditEndpoint(savedEndpoint)
+    },[savedEndpoint])
 
     const onMethodChanged = (event: ChangeEvent<HTMLSelectElement>) => {
         const method = event.currentTarget.value as Method;
-        setEndpoint({...endpoint, method })
+        setEditEndpoint({...editEndpoint, method })
     }
 
     const onUrlChanged = (event: ChangeEvent<HTMLInputElement>) => {
-        setEndpoint({...endpoint, url: event.currentTarget.value})
+        setEditEndpoint({...editEndpoint, url: event.currentTarget.value})
     }
 
     const onSendButtonClicked = async () => {       
-        const result = await requesterService.performRequest(endpoint);
+        const result = await requesterService.performRequest(editEndpoint);
         setResponse(result)
     }
 
     const onHeaderKeyUp = (e:KeyboardEvent<HTMLInputElement>, i:number) => {        
-        if (i == endpoint.headers.length - 1 && e.currentTarget.value.length > 0){
-            setEndpoint({...endpoint, headers: [...endpoint.headers, {id: Utils.CreateId(), key: "", value: ""}]})
+        if (i == editEndpoint.headers.length - 1 && e.currentTarget.value.length > 0){
+            setEditEndpoint({...editEndpoint, headers: [...editEndpoint.headers, {id: Utils.CreateId(), key: "", value: ""}]})
         }            
     }
 
     const onHeaderChange = (e:ChangeEvent<HTMLInputElement>, i:number, property: 'value' | 'key') => {    
-        const {headers} = endpoint;
+        const {headers} = editEndpoint;
         headers[i][property] = e.currentTarget.value
-        setEndpoint({...endpoint, headers: [...headers]})
+        setEditEndpoint({...editEndpoint, headers: [...headers]})
 
     }
     
     const onRemoveHeaderButtonClicked = (index:number) => {
-        const {headers} = endpoint;
-        setEndpoint({...endpoint, headers: [...headers.filter((x,i) => i != index)]})
+        const {headers} = editEndpoint;
+        setEditEndpoint({...editEndpoint, headers: [...headers.filter((x,i) => i != index)]})
     }
 
-    return <div>
-        <div style={{display:"flex"}}>
-            <select value={endpoint.method} onChange={onMethodChanged}>
-                {Object.keys(Method).map(x => 
-                    <option key={x} value={x}>{x}</option>
-                )}
-            </select>
-            <input  
-                onChange={onUrlChanged}
-                value={endpoint.url}
-                placeholder="URL"
-                style={{flexGrow:1}}
-            />
-            <button onClick={onSendButtonClicked}>Send</button>
-        </div>
-        <table style={{width:'100%'}}>
-            <thead>
-                <tr>
-                    <td>Header</td>
-                    <td>Key</td>
-                    <td></td>
-                </tr>
-            </thead>
-            <tbody>
-                {endpoint.headers?.map(({key, value, id}, i) => {
-                    return <tr key={i}>
-                        <td>
-                            <input 
-                                style={{width:'100%', padding:0}} 
-                                value={key} 
-                                onChange={(e) => onHeaderChange(e,i,'key')} 
-                                onKeyUp={(e) => onHeaderKeyUp(e,i)}
-                            />
-                        </td>
-                        <td>
-                            <input 
-                                style={{width:'100%', padding:0}} 
-                                value={value} onChange={(e) => onHeaderChange(e,i,'value')} 
-                                onKeyUp={(e) => onHeaderKeyUp(e,i)}  
-                            />
-                        </td>
-                        <td style={{width:0}}>
-                            {i < endpoint.headers.length - 1 ? 
-                                <button onClick={() => onRemoveHeaderButtonClicked(i)}>X</button> : 
-                                null}
-                        </td>
-                    </tr>
-                })}
-            </tbody>
-        </table>
+
+    if(editEndpoint == null)
+        return <div>No endpoint</div>
+
+    return <>
         <div>
-            <textarea
-                placeholder="Response"
-                disabled 
-                value={response.body}
-                style={{
-                    width:'100%',
-                    padding:'0',
-                    minHeight:'200px', 
-                    resize:'none'
-                }}  
-            />
+            <div style={{display:"flex"}}>
+                <select value={editEndpoint.method} onChange={onMethodChanged}>
+                    {Object.keys(Method).map(x => 
+                        <option key={x} value={x}>{x}</option>
+                    )}
+                </select>
+                <input  
+                    onChange={onUrlChanged}
+                    value={editEndpoint.url}
+                    placeholder="URL"
+                    style={{flexGrow:1}}
+                />
+                <button onClick={onSendButtonClicked}>Send</button>
+            </div>
+            <table style={{width:'100%'}}>
+                <thead>
+                    <tr>
+                        <td>Header</td>
+                        <td>Key</td>
+                        <td></td>
+                    </tr>
+                </thead>
+                <tbody>
+                    {editEndpoint.headers?.map(({key, value}, i) => {
+                        return <tr key={key}>
+                            <td>
+                                <input 
+                                    style={{width:'100%', padding:0}} 
+                                    value={key} 
+                                    onChange={(e) => onHeaderChange(e,i,'key')} 
+                                    onKeyUp={(e) => onHeaderKeyUp(e,i)}
+                                />
+                            </td>
+                            <td>
+                                <input 
+                                    style={{width:'100%', padding:0}} 
+                                    value={value} onChange={(e) => onHeaderChange(e,i,'value')} 
+                                    onKeyUp={(e) => onHeaderKeyUp(e,i)}  
+                                />
+                            </td>
+                            <td style={{width:0}}>
+                                {i < editEndpoint.headers.length - 1 ? 
+                                    <button onClick={() => onRemoveHeaderButtonClicked(i)}>X</button> : 
+                                    null}
+                            </td>
+                        </tr>
+                    })}
+                </tbody>
+            </table>
+            <div>
+                <textarea
+                    placeholder="Response"
+                    disabled 
+                    value={response.body}
+                    style={{
+                        width:'100%',
+                        padding:'0',
+                        minHeight:'200px', 
+                        resize:'none'
+                    }}  
+                />
+            </div>
         </div>
-    </div>;
+    </>
 }
 
 export default EndpointComponent;

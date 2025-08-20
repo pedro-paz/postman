@@ -13,3 +13,5 @@ class ElectronStoreService implements IStorageService {
 }
 
 export default ElectronStoreService;
+
+export const electronService = new ElectronStoreService()

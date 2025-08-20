@@ -5,6 +5,8 @@ import { ChangeEvent, useEffect, useState } from 'react';
 import Utils from "utils";
 import Endpoint from "models/requester/endpoint";
 import Method from "constants/method";
+import { openEndpoint } from "state/slices";
+import { useDispatch } from "react-redux";
 
 const CollectionsComponent = () => {
     const [ collections, setCollections ] = useState<Collection[]>([])
@@ -12,6 +14,7 @@ const CollectionsComponent = () => {
     const [ renameId, setRenameId] = useState<string>("");
     const { storageService } = useServices();
     const [ search, setSearch ] = useState("");
+    const dispatch = useDispatch();
 
     useEffect(() => { 
         storageService.get<Collection[]>(Namespaces.Collections).then(x => setCollections(x ?? []))
@@ -19,7 +22,7 @@ const CollectionsComponent = () => {
 
     useEffect(() => {
         const regex = new RegExp(search,'gi');
-        setListedCollections([
+        setListedCollections([  
             ...collections.filter(({name, endpoints}) => 
                 name.match(regex) ||
                 endpoints.find(endpoint => endpoint.name.match(regex))
@@ -102,6 +105,10 @@ const CollectionsComponent = () => {
         setSearch(search)
     }   
 
+    const onEndpointClicked = (endpoint:Endpoint) => {
+        dispatch(openEndpoint(endpoint))
+    }   
+
     return (
         <div>
             <div style={{display:"flex"}}>
@@ -130,7 +137,7 @@ const CollectionsComponent = () => {
                         </div>
                         <div>
                             {collection.endpoints?.map(endpoint => 
-                                <div key={endpoint.id} style={{display:'flex'}}>
+                                <div onClick={() => onEndpointClicked(endpoint)} key={endpoint.id} style={{display:'flex'}}>
                                     <div style={{marginRight:2}}>{endpoint.method}</div>
                                     <div style={{flexGrow:1}}>
                                         {renameId != endpoint.id ?
