@@ -1,4 +1,3 @@
-import Namespaces from "constants/namespaces";
 import Collection from "models/requester/collection";
 import { useServices } from "app/providers/service.provider";
 import { ChangeEvent, useEffect, useState } from 'react';
@@ -17,7 +16,7 @@ const CollectionsComponent = () => {
     const dispatch = useDispatch();
 
     useEffect(() => { 
-        storageService.get<Collection[]>(Namespaces.Collections).then(x => setCollections(x ?? []))
+        storageService.getCollections().then(x => setCollections(x ?? []))
     },[])
 
     useEffect(() => {
@@ -39,47 +38,37 @@ const CollectionsComponent = () => {
 
     
     const onAddCollectionClicked = () => {
-        const savedCollections = [
-            ...collections ?? [], 
+        const newCollection = 
             {
                 endpoints: [],
                 name: "New Collection " + Math.random().toString().slice(3,6),
-                id: Utils.CreateId()
             } as Collection
-        ]
         
-        storageService.add(Namespaces.Collections, savedCollections);
-        setCollections([...savedCollections])
+        
+        storageService.addCollection(newCollection);
+        storageService.getCollections().then(x => setCollections(x ?? []))
     }
 
     const onRemoveCollectionClicked = (collectionId: string) => {
-        const savedCollections = collections.filter(x => collectionId != x.id)
-        storageService.add(Namespaces.Collections, savedCollections)
-        setCollections([...savedCollections])
+        storageService.removeCollection(collectionId)
+        storageService.getCollections().then(x => setCollections(x ?? []))
     }
 
     const onCollectionNameChanged = (event: ChangeEvent<HTMLInputElement>, collectionId: string) => {
-        const collection = collections.find(x => x.id == collectionId);
-        collection.name = event.currentTarget.value
-        storageService.add(Namespaces.Collections, collections)
-        setCollections([...collections])
-
+        storageService.renameCollection(collectionId, event.currentTarget.value)
+        storageService.getCollections().then(x => setCollections(x ?? []))
     }
 
     const onEndpointNameChanged = (event: ChangeEvent<HTMLInputElement>, collectionId: string, endpointId: string) => {
-        const collection = collections.find(x => x.id == collectionId);
-        const endpoint = collection.endpoints.find(x => x.id == endpointId);
-        endpoint.name = event.currentTarget.value; 
-        storageService.add(Namespaces.Collections, collections)
-        setCollections([...collections])
-
+        storageService.renameEndpoint(collectionId, endpointId, event.currentTarget.value)
+        storageService.getCollections().then(x => setCollections(x ?? []))
     }
 
     const onRemoveEndpointClicked = (collectionId: string, endpointId: string) => {
         const collection = collections.find(x => x.id == collectionId);
         collection.endpoints = collection.endpoints.filter(x => x.id !=  endpointId) 
-        storageService.add(Namespaces.Collections, collections)
-        setCollections([...collections])
+        storageService.removeEndpoint(collectionId, endpointId)
+        storageService.getCollections().then(x => setCollections(x ?? []))
     }
 
     const onRenameClicked = (id: string) => {
@@ -91,13 +80,9 @@ const CollectionsComponent = () => {
             method: Method.GET, 
             name: 'New Request ' + Math.random().toString().slice(3,6),
             headers: [{key:"", value:""}], 
-            id: Utils.CreateId(), 
-            url: ''
         } as Endpoint;
-        const collection = collections.find(x => x.id == collectionId);
-        collection.endpoints = [... collection.endpoints ?? [], endpoint]
-        storageService.add(Namespaces.Collections, collections);
-        setCollections([...collections])
+        storageService.addEndpoint(collectionId, endpoint);
+        storageService.getCollections().then(x => setCollections(x ?? []))
     }
 
     const onSearchChange = (event:ChangeEvent<HTMLInputElement>) => {

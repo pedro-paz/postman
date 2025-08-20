@@ -81,5 +81,8 @@ ipcMain.handle(IpcEvent.SetElectronStore, async (event, [{ namespace, data }]: {
 
 ipcMain.handle(IpcEvent.GetElectronStore, async (event, [{ namespace }]: { namespace: string }[]) => {
   return store.get(namespace)
+})
 
+ipcMain.handle(IpcEvent.DeleteElectronStore, async (event, [{ namespace }]: { namespace: string }[]) => {
+  return store.delete(namespace)
 })
