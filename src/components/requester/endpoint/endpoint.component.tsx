@@ -6,7 +6,8 @@ import Endpoint from "models/requester/endpoint";
 import Method from "constants/method";
 import Utils from "utils";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "state/store";
+import { AppDispatch, RootState } from "state/store";
+import { saveEndpoint } from "state/slices";
 
 const EndpointComponent = () => {
     const { requesterService } = useServices();
@@ -15,7 +16,7 @@ const EndpointComponent = () => {
     const {storageService} = useServices();
     const savedEndpoint = useSelector((state: RootState) => state.endpoint?.currentEndpoint)
     const collectionId = useRef("");
-    const dispatch = useDispatch();
+    const dispatch = useDispatch<AppDispatch>();
 
     useEffect(() => {
         setEditEndpoint(savedEndpoint?.endpoint)
@@ -55,9 +56,8 @@ const EndpointComponent = () => {
     }
 
     const onSaveButtonClicked = () => {
-        storageService.editEndpoint(collectionId.current, editEndpoint);
+        dispatch(saveEndpoint({collectionId: collectionId.current, endpoint: editEndpoint}))
     }
-
 
     if(editEndpoint == null)
         return <div>No endpoint</div>

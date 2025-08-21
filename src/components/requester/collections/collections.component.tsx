@@ -3,22 +3,21 @@ import { useServices } from "app/providers/service.provider";
 import { ChangeEvent, useEffect, useState } from 'react';
 import Endpoint from "models/requester/endpoint";
 import Method from "constants/method";
-import { openEndpoint } from "state/slices";
-import { useDispatch } from "react-redux";
+import { addCollection, addEndpoint, openEndpoint, removeCollection, removeEndpoint, renameCollection, renameEndpoint } from "state/slices";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "state/store";
 
 const CollectionsComponent = () => {
-    const [ collections, setCollections ] = useState<Collection[]>([])
     const [ listedCollections, setListedCollections ] = useState<Collection[]>([])
     const [ renameId, setRenameId] = useState<string>("");
     const { storageService } = useServices();
     const [ search, setSearch ] = useState("");
-    const dispatch = useDispatch();
-
-    useEffect(() => { 
-        storageService.getCollections().then(x => setCollections(x ?? []))
-    },[])
+    const collections = useSelector<RootState>(state => state.endpoint.collections) as Collection[]
+    const dispatch = useDispatch<AppDispatch>();
 
     useEffect(() => {
+        if (!collections) return;
+
         const regex = new RegExp(search,'gi');
         setListedCollections([  
             ...collections.filter(({name, endpoints}) => 
@@ -35,38 +34,25 @@ const CollectionsComponent = () => {
         )
     },[search, collections])
 
-    
     const onAddCollectionClicked = () => {
-        const newCollection = 
-            {
-                name: "New Collection " + Math.random().toString().slice(3,6),
-            } as Collection
-        
-        
-        storageService.addCollection(newCollection);
-        storageService.getCollections().then(x => setCollections(x ?? []))
+        dispatch(addCollection())
     }
 
     const onRemoveCollectionClicked = (collectionId: string) => {
-        storageService.removeCollection(collectionId)
-        storageService.getCollections().then(x => setCollections(x ?? []))
+        dispatch(removeCollection({collectionId}))
     }
 
     const onCollectionNameChanged = (event: ChangeEvent<HTMLInputElement>, collectionId: string) => {
-        storageService.renameCollection(collectionId, event.currentTarget.value)
-        storageService.getCollections().then(x => setCollections(x ?? []))
+        dispatch(renameCollection({collectionId, name: event.currentTarget.value}))
     }
 
     const onEndpointNameChanged = (event: ChangeEvent<HTMLInputElement>, collectionId: string, endpointId: string) => {
-        storageService.renameEndpoint(collectionId, endpointId, event.currentTarget.value)
-        storageService.getCollections().then(x => setCollections(x ?? []))
+        dispatch(renameEndpoint({collectionId, endpointId, name: event.currentTarget.value}))
     }
 
-    const onRemoveEndpointClicked = (collectionId: string, endpointId: string) => {
-        const collection = collections.find(x => x.id == collectionId);
-        collection.endpoints = collection.endpoints.filter(x => x.id !=  endpointId) 
-        storageService.removeEndpoint(collectionId, endpointId)
-        storageService.getCollections().then(x => setCollections(x ?? []))
+    const onRemoveEndpointClicked = (event: React.MouseEvent, collectionId: string, endpointId: string) => {
+        event.stopPropagation();
+        dispatch(removeEndpoint({collectionId, endpointId}))
     }
 
     const onRenameClicked = (id: string) => {
@@ -74,12 +60,7 @@ const CollectionsComponent = () => {
     }
 
     const onNewEndpointClicked = (collectionId: string) => {
-        const endpoint = {
-            method: Method.GET, 
-            name: 'New Request ' + Math.random().toString().slice(3,6),
-        } as Endpoint;
-        storageService.addEndpoint(collectionId, endpoint);
-        storageService.getCollections().then(x => setCollections(x ?? []))
+        dispatch(addEndpoint({collectionId}))
     }
 
     const onSearchChange = (event:ChangeEvent<HTMLInputElement>) => {
@@ -133,7 +114,7 @@ const CollectionsComponent = () => {
                                         }
                                     </div>
                                     <button title="Rename Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={() => onRenameClicked(endpoint.id)}>R</button>
-                                    <button title="Remove Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={() => onRemoveEndpointClicked(collection.id, endpoint.id)}>x</button>
+                                    <button title="Remove Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={(e) => onRemoveEndpointClicked(e, collection.id, endpoint.id)}>x</button>
                                 </div>
                             )}
                         </div>
