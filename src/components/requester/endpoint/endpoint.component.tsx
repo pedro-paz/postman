@@ -1,8 +1,7 @@
-import { ChangeEvent, KeyboardEvent, useEffect, useRef, useState } from "react"
-import RequestResponse from "models/requester/response";
+import { ChangeEvent, KeyboardEvent, useEffect } from "react"
 import Method from "constants/method";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "state/store";
+import { AppDispatch } from "state/store";
 import { editCurrentTab, performHttpRequest, saveEndpoint, selectCurrentTab } from "state/slices";
 import Utils from "utils";
 
@@ -76,7 +75,7 @@ const EndpointComponent = () => {
                     placeholder="URL"
                     style={{flexGrow:1}}
                 />
-                <button onClick={onSendButtonClicked}>Send</button>
+                <button onClick={onSendButtonClicked} disabled={loading}>Send</button>
             </div>
             <table style={{width:'100%'}}>
                 <thead>

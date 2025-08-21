@@ -1,8 +1,6 @@
 import Collection from "models/requester/collection";
-import { useServices } from "app/providers/service.provider";
 import { ChangeEvent, useEffect, useState } from 'react';
 import Endpoint from "models/requester/endpoint";
-import Method from "constants/method";
 import { addCollection, addEndpoint, openTab, removeCollection, removeEndpoint, renameCollection, renameEndpoint } from "state/slices";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "state/store";
@@ -10,7 +8,6 @@ import { AppDispatch, RootState } from "state/store";
 const CollectionsComponent = () => {
     const [ listedCollections, setListedCollections ] = useState<Collection[]>([])
     const [ renameId, setRenameId] = useState<string>("");
-    const { storageService } = useServices();
     const [ search, setSearch ] = useState("");
     const collections = useSelector<RootState>(state => state.endpoint.collections) as Collection[]
     const dispatch = useDispatch<AppDispatch>();

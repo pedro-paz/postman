@@ -123,29 +123,26 @@ export const endpointSlice = createSlice({
   initialState: {
     collections:[],
     tabs:[],
-    
+    currentTab: null
   } as EndpointState,
   reducers: {
-    openTab(state:EndpointState, {payload}: PayloadAction<{collectionId: string, endpoint: Endpoint}>) {
+    openTab(state:EndpointState, {payload}: PayloadAction<EndpointTab>) {
       if (state.currentTab && state.currentTab == payload.endpoint?.id)
         return;
 
       if (!state.tabs.find(x => x.endpoint.id == payload.endpoint.id))
         state.tabs = [...state.tabs, payload];
 
-
       state.currentTab = payload.endpoint.id;
     },
     closeTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-
-      
       state.tabs = [...state.tabs.filter(x => x.endpoint.id != payload.id)]
 
       if (state.currentTab == payload.id)
-        state.currentTab = state.tabs[0].endpoint.id
+        state.currentTab = null
     },
     editCurrentTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-      state.tabs = state.tabs.map(x => x.endpoint.id == payload.id ? {...x, endpoint: payload} : x)
+      state.tabs = state.tabs.map(x => x.endpoint.id == payload.id ? {...x, endpoint: payload, isEdit: true} : x)
     }
   },
   extraReducers: builder => builder
@@ -206,7 +203,6 @@ export const endpointSlice = createSlice({
 export const selectCurrentTab = createSelector(
   [(x: RootState) => x.endpoint.tabs, (x: RootState) => x.endpoint.currentTab],
   (tabs, currentTab) => {
-    // Logic to filter items based on the filter value
     return tabs.find(tab => tab.endpoint.id == currentTab);
   }
 );
