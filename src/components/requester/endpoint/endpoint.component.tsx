@@ -57,6 +57,7 @@ const EndpointComponent = () => {
 
     return <>
         <div>
+            <button>Save</button>
             <div style={{display:"flex"}}>
                 <select value={editEndpoint.method} onChange={onMethodChanged}>
                     {Object.keys(Method).map(x => 

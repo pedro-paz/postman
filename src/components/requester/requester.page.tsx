@@ -1,12 +1,16 @@
 import CollectionsComponent from "./collections/collections.component";
 import EndpointComponent from "./endpoint/endpoint.component";
 import styles from "./requester.module.scss"
+import TabsComponent from "./tabs/tabs.component";
 
 const RequesterPage = () => {
     console.log("here")
     return <div className={styles.requesterPage}>
         <CollectionsComponent/>
-        <EndpointComponent/>
+        <div>
+            <TabsComponent/>
+            <EndpointComponent/>
+        </div>
     </div>
 }
 

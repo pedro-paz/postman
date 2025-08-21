@@ -1,7 +1,6 @@
 import Collection from "models/requester/collection";
 import { useServices } from "app/providers/service.provider";
 import { ChangeEvent, useEffect, useState } from 'react';
-import Utils from "utils";
 import Endpoint from "models/requester/endpoint";
 import Method from "constants/method";
 import { openEndpoint } from "state/slices";
@@ -24,7 +23,7 @@ const CollectionsComponent = () => {
         setListedCollections([  
             ...collections.filter(({name, endpoints}) => 
                 name.match(regex) ||
-                endpoints.find(endpoint => endpoint.name.match(regex))
+                endpoints?.find(endpoint => endpoint.name.match(regex))
             ).map(collection =>
                 ({
                     ...collection, 
@@ -40,7 +39,6 @@ const CollectionsComponent = () => {
     const onAddCollectionClicked = () => {
         const newCollection = 
             {
-                endpoints: [],
                 name: "New Collection " + Math.random().toString().slice(3,6),
             } as Collection
         
@@ -79,7 +77,6 @@ const CollectionsComponent = () => {
         const endpoint = {
             method: Method.GET, 
             name: 'New Request ' + Math.random().toString().slice(3,6),
-            headers: [{key:"", value:""}], 
         } as Endpoint;
         storageService.addEndpoint(collectionId, endpoint);
         storageService.getCollections().then(x => setCollections(x ?? []))

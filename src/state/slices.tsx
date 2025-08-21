@@ -23,10 +23,10 @@ export const endpointSlice = createSlice({
         state.currentEndpoint = payload;
     },
     closeEndpoint(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-        state.endpointTabs = state.endpointTabs.filter(x => x.id != payload.id)
-    },
-    saveEndpoint(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-        const endpoint = payload;
+        if (state.currentEndpoint.id == payload.id)
+          state.currentEndpoint = null;
+        
+        state.endpointTabs = [...state.endpointTabs.filter(x => x.id != payload.id)]
     },
   }
 });
