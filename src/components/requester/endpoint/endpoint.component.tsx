@@ -1,20 +1,26 @@
 import { ChangeEvent, KeyboardEvent, useEffect, useRef, useState } from "react"
 import { useServices } from "app/providers/service.provider";
 import RequestResponse from "models/requester/response";
-import styles from "./endpoint.module.scss"
-import Endpoint from "models/requester/endpoint";
 import Method from "constants/method";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "state/store";
-import { editCurrentEndpoint, saveEndpoint } from "state/slices";
+import { editCurrentTab, saveEndpoint } from "state/slices";
+import Utils from "utils";
 
 const EndpointComponent = () => {
-    const { requesterService } = useServices();
     const [ response, setResponse ] = useState(new RequestResponse());
-    const endpoint = useSelector((state: RootState) => state.endpoint?.currentEndpoint?.endpoint)
-    const collectionId = useSelector((state: RootState) => state.endpoint?.currentEndpoint?.collectionId)
+    const endpoint = useSelector((state: RootState) => state.endpoint?.currentTab?.endpoint)
+    const collectionId = useSelector((state: RootState) => state.endpoint?.currentTab?.collectionId)
     const dispatch = useDispatch<AppDispatch>();
 
+
+    useEffect(() => {
+        if (endpoint && !endpoint?.headers?.length)
+            dispatch(editCurrentTab({
+                ...endpoint, 
+                headers:[{key:"", value:"", id:Utils.CreateId()}]
+            }))
+    },[endpoint])
 
     const onSendButtonClicked = async () => {       
         // const result = await requesterService.performRequest(editEndpoint);
@@ -27,29 +33,33 @@ const EndpointComponent = () => {
 
     const onMethodChanged = (event: ChangeEvent<HTMLSelectElement>) => {
         const method = event.currentTarget.value as Method;
-        dispatch(editCurrentEndpoint({...endpoint, method }))
+        dispatch(editCurrentTab({...endpoint, method }))
     }
 
     const onUrlChanged = (event: ChangeEvent<HTMLInputElement>) => {
-        dispatch(editCurrentEndpoint({...endpoint, url: event.currentTarget.value}))
+        dispatch(editCurrentTab({...endpoint, url: event.currentTarget.value}))
     }
 
     const onHeaderKeyUp = (e:KeyboardEvent<HTMLInputElement>, i:number) => {        
-        // if (i == endpoint.headers.length - 1 && e.currentTarget.value.length > 0){
-        //     setEditEndpoint({...editEndpoint, headers: [...editEndpoint.headers, {id: Utils.CreateId(), key: "", value: ""}]})
-        // }            
+        if (i == endpoint.headers.length - 1 && e.currentTarget.value.length > 0)
+            dispatch(editCurrentTab({
+                ...endpoint, 
+                headers: [...endpoint.headers, {id: Utils.CreateId(), key: "", value: ""}]
+            }))
     }
 
-    const onHeaderChange = (e:ChangeEvent<HTMLInputElement>, i:number, property: 'value' | 'key') => {    
-        // const {headers} = editEndpoint;
-        // headers[i][property] = e.currentTarget.value
-        // setEditEndpoint({...editEndpoint, headers: [...headers]})
-
+    const onHeaderChange = (e:ChangeEvent<HTMLInputElement>, index:number, property: 'value' | 'key') => {    
+        dispatch(editCurrentTab({
+            ...endpoint, 
+            headers: endpoint.headers.map((x,i) => index == i ? {...x, [property]: e.currentTarget.value} : x)
+        }))
     }
     
     const onRemoveHeaderButtonClicked = (index:number) => {
-        // const {headers} = editEndpoint;
-        // setEditEndpoint({...editEndpoint, headers: [...headers.filter((x,i) => i != index)]})
+         dispatch(editCurrentTab({
+            ...endpoint, 
+            headers: endpoint.headers.filter((_,i) => i != index)
+        }))
     }
 
     if(endpoint == null)
@@ -81,8 +91,8 @@ const EndpointComponent = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {endpoint.headers?.map(({key, value}, i) => {
-                        return <tr key={key}>
+                    {endpoint?.headers?.map(({key, value}, i) => {
+                        return <tr key={i}>
                             <td>
                                 <input 
                                     style={{width:'100%', padding:0}} 
@@ -94,12 +104,13 @@ const EndpointComponent = () => {
                             <td>
                                 <input 
                                     style={{width:'100%', padding:0}} 
-                                    value={value} onChange={(e) => onHeaderChange(e,i,'value')} 
+                                    value={value} 
+                                    onChange={(e) => onHeaderChange(e,i,'value')} 
                                     onKeyUp={(e) => onHeaderKeyUp(e,i)}  
                                 />
                             </td>
                             <td style={{width:0}}>
-                                {i < endpoint.headers.length - 1 ? 
+                                {i < endpoint.headers?.length - 1 ? 
                                     <button onClick={() => onRemoveHeaderButtonClicked(i)}>X</button> : 
                                     null}
                             </td>

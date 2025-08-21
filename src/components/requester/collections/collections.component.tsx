@@ -3,7 +3,7 @@ import { useServices } from "app/providers/service.provider";
 import { ChangeEvent, useEffect, useState } from 'react';
 import Endpoint from "models/requester/endpoint";
 import Method from "constants/method";
-import { addCollection, addEndpoint, openEndpoint, removeCollection, removeEndpoint, renameCollection, renameEndpoint } from "state/slices";
+import { addCollection, addEndpoint, openTab, removeCollection, removeEndpoint, renameCollection, renameEndpoint } from "state/slices";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "state/store";
 
@@ -69,7 +69,7 @@ const CollectionsComponent = () => {
     }   
 
     const onEndpointClicked = (collectionId: string, endpoint:Endpoint) => {
-        dispatch(openEndpoint({collectionId, endpoint}))
+        dispatch(openTab({collectionId, endpoint}))
     }   
 
     return (
