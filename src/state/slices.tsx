@@ -4,11 +4,6 @@ import IStorageService from "interfaces/storage.service";
 import Collection from "models/requester/collection";
 import Endpoint from "models/requester/endpoint";
 
-export interface EndpointState {
-    collections: Collection[],
-    endpointTabs: {collectionId: string, endpoint: Endpoint}[],
-    currentEndpoint: {collectionId: string, endpoint: Endpoint},
-}
 
 export const getCollections = createAsyncThunk('collections/get', async (_, thunkApi) => {
   try {
@@ -29,7 +24,7 @@ export const removeCollection = createAsyncThunk('collection/remove',
     } catch (error) {
       thunkApi.rejectWithValue(null);
     }
-  })
+})
 
 export const renameCollection = createAsyncThunk('collection/rename', 
   async ({collectionId, name}: {collectionId: string, name: string}, thunkApi) => {
@@ -40,7 +35,7 @@ export const renameCollection = createAsyncThunk('collection/rename',
     } catch (error) {
       thunkApi.rejectWithValue(null);
     }
-  })
+})
 
 export const addCollection = createAsyncThunk('collection/add', 
   async (_, thunkApi) => {
@@ -54,7 +49,7 @@ export const addCollection = createAsyncThunk('collection/add',
     } catch (error) {
       thunkApi.rejectWithValue(null);
     }
-  })
+})
 
 export const addEndpoint = createAsyncThunk('endpoint/add', 
   async ({collectionId}: {collectionId:string}, thunkApi) => {
@@ -69,8 +64,7 @@ export const addEndpoint = createAsyncThunk('endpoint/add',
     } catch (error) {
       thunkApi.rejectWithValue(null);
     }
-  })
-
+})
 
 export const saveEndpoint = createAsyncThunk('endpoint/save', 
   async ({collectionId, endpoint}: {collectionId: string, endpoint: Endpoint}, thunkApi) => {
@@ -81,7 +75,7 @@ export const saveEndpoint = createAsyncThunk('endpoint/save',
     } catch (error) {
       thunkApi.rejectWithValue(null);
     }
-  })
+})
 
 export const renameEndpoint = createAsyncThunk('endpoint/rename', 
   async ({collectionId, endpointId, name}: {collectionId: string, endpointId: string, name: string}, thunkApi) => {
@@ -92,7 +86,7 @@ export const renameEndpoint = createAsyncThunk('endpoint/rename',
     } catch (error) {
       thunkApi.rejectWithValue(null);
     }
-  })
+})
 
 export const removeEndpoint = createAsyncThunk('endpoint/remove', 
   async ({collectionId, endpointId}: {collectionId: string, endpointId: string}, thunkApi) => {
@@ -103,11 +97,13 @@ export const removeEndpoint = createAsyncThunk('endpoint/remove',
     } catch (error) {
       thunkApi.rejectWithValue(null);
     }
-  })
+})
 
-
-
-
+export interface EndpointState {
+    collections: Collection[],
+    endpointTabs: {isEdit?: boolean, collectionId: string, endpoint: Endpoint}[],
+    currentEndpoint: {isEdit?: boolean, collectionId: string, endpoint: Endpoint},
+}
 
 export const endpointSlice = createSlice({
   name: "endpoint",
@@ -118,16 +114,26 @@ export const endpointSlice = createSlice({
   } as EndpointState,
   reducers: {
     openEndpoint(state:EndpointState, {payload}: PayloadAction<{collectionId: string, endpoint: Endpoint}>) {
-        if (!state.endpointTabs.find(x => x.endpoint.id == payload.endpoint.id))
-            state.endpointTabs = [...state.endpointTabs, payload];
+      if (state.currentEndpoint && state.currentEndpoint?.endpoint?.id == payload.endpoint?.id)
+        return;
 
-        state.currentEndpoint = payload;
+      if (!state.endpointTabs.find(x => x.endpoint.id == payload.endpoint.id))
+        state.endpointTabs = [...state.endpointTabs, payload];
+
+      state.endpointTabs = state.endpointTabs.map(x => 
+        x.endpoint?.id == state.currentEndpoint?.endpoint?.id ? state.currentEndpoint : x
+      )
+
+      state.currentEndpoint = payload;
     },
     closeEndpoint(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-        if (state.currentEndpoint?.endpoint.id == payload.id)
-          state.currentEndpoint = null;
-        
-        state.endpointTabs = [...state.endpointTabs.filter(x => x.endpoint.id != payload.id)]
+      if (state.currentEndpoint?.endpoint.id == payload.id)
+        state.currentEndpoint = null;
+      
+      state.endpointTabs = [...state.endpointTabs.filter(x => x.endpoint.id != payload.id)]
+    },
+    editCurrentEndpoint(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
+      state.currentEndpoint = {...state.currentEndpoint, endpoint: payload, isEdit: true, }
     }
   },
   extraReducers: builder => builder
@@ -158,8 +164,13 @@ export const endpointSlice = createSlice({
     .addCase(renameEndpoint.fulfilled, (state, {payload}) => {
       const collection = state.collections.find(x => x.id == payload.collectionId);
       const endpoint = collection.endpoints.find(x => payload.endpointId ==  x.id)
-      endpoint.name = payload.name
+      endpoint.name = payload.name;
+
+      const endpointTab = state.endpointTabs.find(x => x.endpoint.id == payload.endpointId)
+      if (endpointTab) endpointTab.endpoint.name = payload.name
+
       state.collections = [...state.collections]
+      state.endpointTabs = [...state.endpointTabs]
     })
     .addCase(removeEndpoint.fulfilled, (state, {payload}) => {
       const collection = state.collections.find(x => x.id == payload.collectionId);
@@ -169,4 +180,4 @@ export const endpointSlice = createSlice({
 
 });
 
-export const {openEndpoint, closeEndpoint} = endpointSlice.actions;
+export const {openEndpoint, closeEndpoint, editCurrentEndpoint} = endpointSlice.actions;
