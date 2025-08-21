@@ -1,11 +1,11 @@
 import Endpoint from "models/requester/endpoint";
 import { useDispatch, useSelector } from "react-redux";
-import { closeTab, openTab } from "state/slices";
+import { closeTab, openTab, selectCurrentTab } from "state/slices";
 import { RootState } from "state/store";
 
 const TabsComponent = () => {
-    const tabs = useSelector<RootState>(x => x.endpoint.endpointTabs) as {collectionId: string, endpoint: Endpoint}[]
-    const currentTab = useSelector<RootState>(x => x.endpoint.currentTab?.endpoint) as Endpoint
+    const tabs = useSelector<RootState>(x => x.endpoint.tabs) as {collectionId: string, endpoint: Endpoint}[]
+    const currentTab = useSelector(selectCurrentTab)?.endpoint
     const dispatch = useDispatch()
 
     const onTabClicked = (collectionId: string, endpoint: Endpoint) => {

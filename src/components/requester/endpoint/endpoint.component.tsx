@@ -3,13 +3,11 @@ import RequestResponse from "models/requester/response";
 import Method from "constants/method";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "state/store";
-import { editCurrentTab, performHttpRequest, saveEndpoint } from "state/slices";
+import { editCurrentTab, performHttpRequest, saveEndpoint, selectCurrentTab } from "state/slices";
 import Utils from "utils";
 
 const EndpointComponent = () => {
-    const endpoint = useSelector((state: RootState) => state.endpoint?.currentTab?.endpoint)
-    const collectionId = useSelector((state: RootState) => state.endpoint?.currentTab?.collectionId)
-    const response = useSelector((state: RootState) => state.endpoint?.currentTab?.response)
+    const {endpoint, collectionId, response, loading} = useSelector(selectCurrentTab) ?? {}
     const dispatch = useDispatch<AppDispatch>();
 
 
@@ -120,7 +118,7 @@ const EndpointComponent = () => {
                 <textarea
                     placeholder="Response"
                     disabled 
-                    value={response?.body ?? ""}
+                    value={loading ? "Loading..." : response?.body ?? ""}
                     style={{
                         width:'100%',
                         padding:'0',

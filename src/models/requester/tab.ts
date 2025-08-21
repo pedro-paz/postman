@@ -4,7 +4,7 @@ import RequestResponse from "./response";
 interface EndpointTab { 
     response?: RequestResponse, 
     isEdit?: boolean,
-    isLoading?: boolean, 
+    loading?: boolean, 
     collectionId: string, 
     endpoint: Endpoint 
 }

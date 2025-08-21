@@ -1,10 +1,11 @@
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import Method from "constants/method";
 import IRequesterService from "interfaces/requester.service";
 import IStorageService from "interfaces/storage.service";
 import Collection from "models/requester/collection";
 import Endpoint from "models/requester/endpoint";
 import EndpointTab from "models/requester/tab";
+import { RootState } from "./store";
 
 export const getCollections = createAsyncThunk('collections/get', async (_, thunkApi) => {
   try {
@@ -113,42 +114,38 @@ export const performHttpRequest = createAsyncThunk('request/http',
 
 export interface EndpointState {
     collections: Collection[],
-    endpointTabs: EndpointTab[],
-    currentTab: EndpointTab,
-    loadingTabIds: string[]
+    tabs: EndpointTab[],
+    currentTab: string,
 }
 
 export const endpointSlice = createSlice({
   name: "endpoint",
   initialState: {
     collections:[],
-    endpointTabs:[],
+    tabs:[],
     
   } as EndpointState,
   reducers: {
     openTab(state:EndpointState, {payload}: PayloadAction<{collectionId: string, endpoint: Endpoint}>) {
-      if (state.currentTab && state.currentTab?.endpoint?.id == payload.endpoint?.id)
+      if (state.currentTab && state.currentTab == payload.endpoint?.id)
         return;
 
-      if (!state.endpointTabs.find(x => x.endpoint.id == payload.endpoint.id))
-        state.endpointTabs = [...state.endpointTabs, payload];
+      if (!state.tabs.find(x => x.endpoint.id == payload.endpoint.id))
+        state.tabs = [...state.tabs, payload];
 
-      state.endpointTabs = state.endpointTabs.map(x => 
-        x.endpoint?.id == state.currentTab?.endpoint?.id ? state.currentTab : x
-      )
 
-      state.currentTab = payload;
+      state.currentTab = payload.endpoint.id;
     },
     closeTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
 
       
-      state.endpointTabs = [...state.endpointTabs.filter(x => x.endpoint.id != payload.id)]
+      state.tabs = [...state.tabs.filter(x => x.endpoint.id != payload.id)]
 
-      if (state.currentTab?.endpoint.id == payload.id)
-        state.currentTab = state.endpointTabs?.[0]
+      if (state.currentTab == payload.id)
+        state.currentTab = state.tabs[0].endpoint.id
     },
     editCurrentTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-      state.currentTab = {...state.currentTab, endpoint: payload, isEdit: true, }
+      state.tabs = state.tabs.map(x => x.endpoint.id == payload.id ? {...x, endpoint: payload} : x)
     }
   },
   extraReducers: builder => builder
@@ -181,11 +178,11 @@ export const endpointSlice = createSlice({
       const endpoint = collection.endpoints.find(x => payload.endpointId ==  x.id)
       endpoint.name = payload.name;
 
-      const endpointTab = state.endpointTabs.find(x => x.endpoint.id == payload.endpointId)
+      const endpointTab = state.tabs.find(x => x.endpoint.id == payload.endpointId)
       if (endpointTab) endpointTab.endpoint.name = payload.name
 
       state.collections = [...state.collections]
-      state.endpointTabs = [...state.endpointTabs]
+      state.tabs = [...state.tabs]
     })
     .addCase(removeEndpoint.fulfilled, (state, {payload}) => {
       const collection = state.collections.find(x => x.id == payload.collectionId);
@@ -194,18 +191,24 @@ export const endpointSlice = createSlice({
     })
     .addCase(performHttpRequest.pending, (state, action) => {
       const id = action.meta.arg.endpoint?.id
-      state.loadingTabIds = [...(state.loadingTabIds ?? []), id]
+      state.tabs = state.tabs.map(x => 
+        x.endpoint.id == id ? {...x, loading: true } : x)
     })
     .addCase(performHttpRequest.fulfilled, (state, {payload}) => {
-      state.endpointTabs = state.endpointTabs
-        .map(x => x.endpoint.id == payload.endpoint.id ? {...x, response: {...payload.response }} : x)
-      
-      state.loadingTabIds = state.loadingTabIds?.filter(x => x != payload.endpoint.id)
-
-      if (state.currentTab.endpoint.id == payload.endpoint.id)
-        state.currentTab.response = payload.response
+      const {endpoint, response} = payload ?? {};
+      state.tabs = state.tabs.map(x => 
+        x.endpoint.id == endpoint.id ? {...x, response: {...response }, loading: false} : x)
     })
 
 });
+
+
+export const selectCurrentTab = createSelector(
+  [(x: RootState) => x.endpoint.tabs, (x: RootState) => x.endpoint.currentTab],
+  (tabs, currentTab) => {
+    // Logic to filter items based on the filter value
+    return tabs.find(tab => tab.endpoint.id == currentTab);
+  }
+);
 
 export const {openTab, closeTab, editCurrentTab } = endpointSlice.actions;
