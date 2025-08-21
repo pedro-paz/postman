@@ -1,8 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { endpointSlice } from "./slices";
 import ElectronStoreService from "services/electron-store.service";
+import RequesterService from "services/requester.service";
 
 const storageService = new ElectronStoreService();
+const requesterService = new RequesterService();
 
 export const store = configureStore({
   reducer: {
@@ -11,7 +13,7 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) => 
     getDefaultMiddleware({
       thunk: {
-        extraArgument: { storageService }
+        extraArgument: { storageService, requesterService }
       }
     })
   // Adding the api middleware enables caching, invalidation, polling,

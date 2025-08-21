@@ -63,7 +63,6 @@ ipcMain.handle(IpcEvent.Fetch, async (event, [{url, request}]: { url: string, re
   
   try {
     body = await response.json()
-    body = JSON.stringify(body, null, 4);
   }
   catch(e){
     console.error(`Unable to parse json response. Exception: ${e}`)

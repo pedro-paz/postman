@@ -1,16 +1,15 @@
 import { ChangeEvent, KeyboardEvent, useEffect, useRef, useState } from "react"
-import { useServices } from "app/providers/service.provider";
 import RequestResponse from "models/requester/response";
 import Method from "constants/method";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "state/store";
-import { editCurrentTab, saveEndpoint } from "state/slices";
+import { editCurrentTab, performHttpRequest, saveEndpoint } from "state/slices";
 import Utils from "utils";
 
 const EndpointComponent = () => {
-    const [ response, setResponse ] = useState(new RequestResponse());
     const endpoint = useSelector((state: RootState) => state.endpoint?.currentTab?.endpoint)
     const collectionId = useSelector((state: RootState) => state.endpoint?.currentTab?.collectionId)
+    const response = useSelector((state: RootState) => state.endpoint?.currentTab?.response)
     const dispatch = useDispatch<AppDispatch>();
 
 
@@ -23,8 +22,7 @@ const EndpointComponent = () => {
     },[endpoint])
 
     const onSendButtonClicked = async () => {       
-        // const result = await requesterService.performRequest(editEndpoint);
-        // setResponse(result)
+        dispatch(performHttpRequest({endpoint}))
     }
 
     const onSaveButtonClicked = () => {
@@ -66,7 +64,7 @@ const EndpointComponent = () => {
         return <div>No endpoint</div>
 
     return <>
-        <div>
+        <div>   
             <button onClick={onSaveButtonClicked}>Save</button>
             <div style={{display:"flex"}}>
                 <select value={endpoint.method} onChange={onMethodChanged}>
@@ -122,7 +120,7 @@ const EndpointComponent = () => {
                 <textarea
                     placeholder="Response"
                     disabled 
-                    value={response.body}
+                    value={response?.body ?? ""}
                     style={{
                         width:'100%',
                         padding:'0',

@@ -1,8 +1,10 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import Method from "constants/method";
+import IRequesterService from "interfaces/requester.service";
 import IStorageService from "interfaces/storage.service";
 import Collection from "models/requester/collection";
 import Endpoint from "models/requester/endpoint";
+import EndpointTab from "models/requester/tab";
 
 export const getCollections = createAsyncThunk('collections/get', async (_, thunkApi) => {
   try {
@@ -98,10 +100,22 @@ export const removeEndpoint = createAsyncThunk('endpoint/remove',
     }
 })
 
+export const performHttpRequest = createAsyncThunk('request/http', 
+  async ({endpoint}: {endpoint: Endpoint}, thunkApi) => {
+    try {
+      const { requesterService } = thunkApi.extra as { requesterService: IRequesterService }; 
+      const response = await requesterService.performRequest(endpoint)
+      return { endpoint, response };
+    } catch (error) {
+      thunkApi.rejectWithValue(null);
+    }
+})
+
 export interface EndpointState {
     collections: Collection[],
-    endpointTabs: {isEdit?: boolean, collectionId: string, endpoint: Endpoint}[],
-    currentTab: {isEdit?: boolean, collectionId: string, endpoint: Endpoint},
+    endpointTabs: EndpointTab[],
+    currentTab: EndpointTab,
+    loadingTabIds: string[]
 }
 
 export const endpointSlice = createSlice({
@@ -109,7 +123,7 @@ export const endpointSlice = createSlice({
   initialState: {
     collections:[],
     endpointTabs:[],
-    currentTab: null,
+    
   } as EndpointState,
   reducers: {
     openTab(state:EndpointState, {payload}: PayloadAction<{collectionId: string, endpoint: Endpoint}>) {
@@ -177,6 +191,19 @@ export const endpointSlice = createSlice({
       const collection = state.collections.find(x => x.id == payload.collectionId);
       collection.endpoints = collection.endpoints.filter(x => x.id != payload.endpointId)
       state.collections = [...state.collections]
+    })
+    .addCase(performHttpRequest.pending, (state, action) => {
+      const id = action.meta.arg.endpoint?.id
+      state.loadingTabIds = [...(state.loadingTabIds ?? []), id]
+    })
+    .addCase(performHttpRequest.fulfilled, (state, {payload}) => {
+      state.endpointTabs = state.endpointTabs
+        .map(x => x.endpoint.id == payload.endpoint.id ? {...x, response: {...payload.response }} : x)
+      
+      state.loadingTabIds = state.loadingTabIds?.filter(x => x != payload.endpoint.id)
+
+      if (state.currentTab.endpoint.id == payload.endpoint.id)
+        state.currentTab.response = payload.response
     })
 
 });
