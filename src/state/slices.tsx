@@ -194,7 +194,7 @@ export const endpointSlice = createSlice({
     .addCase(performHttpRequest.fulfilled, (state, {payload}) => {
       const {endpoint, response} = payload ?? {};
       state.tabs = state.tabs.map(x => 
-        x.endpoint.id == endpoint.id ? {...x, response: {...response }, loading: false} : x)
+        x.endpoint.id == endpoint?.id ? {...x, response: {...response }, loading: false} : x)
     })
 
 });
