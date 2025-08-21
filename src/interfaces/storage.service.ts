@@ -12,6 +12,7 @@ export default interface IStorageService {
 
     //endpoint
     addEndpoint(collectionId:string, endpoint: Endpoint) : Promise<boolean>;
+    editEndpoint(collectionId: string, endpoint: Endpoint): Promise<boolean>;
     removeEndpoint(collectionId: string, endpointId: string): Promise<boolean>;
     renameEndpoint(collectionId: string, endpointId: string, name:string): Promise<boolean>
 }

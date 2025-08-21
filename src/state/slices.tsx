@@ -4,8 +4,8 @@ import Endpoint from "models/requester/endpoint";
 
 export interface EndpointState {
     collections: Collection[],
-    endpointTabs: Endpoint[],
-    currentEndpoint:Endpoint,
+    endpointTabs: {collectionId: string, endpoint: Endpoint}[],
+    currentEndpoint: {collectionId: string, endpoint: Endpoint},
 }
 
 export const endpointSlice = createSlice({
@@ -16,17 +16,17 @@ export const endpointSlice = createSlice({
     currentEndpoint: null,
   } as EndpointState,
   reducers: {
-    openEndpoint(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-        if (!state.endpointTabs.find(x => x.id == payload.id))
+    openEndpoint(state:EndpointState, {payload}: PayloadAction<{collectionId: string, endpoint: Endpoint}>) {
+        if (!state.endpointTabs.find(x => x.endpoint.id == payload.endpoint.id))
             state.endpointTabs = [...state.endpointTabs, payload];
 
         state.currentEndpoint = payload;
     },
     closeEndpoint(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-        if (state.currentEndpoint.id == payload.id)
+        if (state.currentEndpoint?.endpoint.id == payload.id)
           state.currentEndpoint = null;
         
-        state.endpointTabs = [...state.endpointTabs.filter(x => x.id != payload.id)]
+        state.endpointTabs = [...state.endpointTabs.filter(x => x.endpoint.id != payload.id)]
     },
   }
 });

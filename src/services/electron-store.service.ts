@@ -6,6 +6,7 @@ import NameSpaces from "constants/namespaces";
 import Endpoint from "models/requester/endpoint";
 import Utils from "utils";
 class ElectronStoreService implements IStorageService {
+    //Colections
     async getCollections(): Promise<Collection[]> {
         const rawCollections: Record<string, Collection> = await ipcRenderer.invoke(IpcEvent.GetElectronStore, [{ namespace: NameSpaces.Collections }]);
         const rawEndpoints: Record<string, Record<string, Endpoint>> = await ipcRenderer.invoke(IpcEvent.GetElectronStore, [{ namespace: NameSpaces.Endpoints }]);
@@ -46,6 +47,7 @@ class ElectronStoreService implements IStorageService {
         return true
     }
 
+    //Endpoints
     async addEndpoint(collectionId: string, endpoint: Endpoint): Promise<boolean> {
         endpoint.id = endpoint.id ?? Utils.CreateId()
         await ipcRenderer.invoke(IpcEvent.SetElectronStore, [{
@@ -69,6 +71,14 @@ class ElectronStoreService implements IStorageService {
         }])
         return true
     }
+
+    async editEndpoint(collectionId: string, endpoint: Endpoint): Promise<boolean> {
+        await ipcRenderer.invoke(IpcEvent.SetElectronStore, [{
+            namespace: `${NameSpaces.Endpoints}.${collectionId}.${endpoint.id}`,
+            data: endpoint
+        }])
+        return true
+    } 
 }
 
 export default ElectronStoreService;

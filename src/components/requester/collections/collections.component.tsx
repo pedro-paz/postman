@@ -87,8 +87,8 @@ const CollectionsComponent = () => {
         setSearch(search)
     }   
 
-    const onEndpointClicked = (endpoint:Endpoint) => {
-        dispatch(openEndpoint(endpoint))
+    const onEndpointClicked = (collectionId: string, endpoint:Endpoint) => {
+        dispatch(openEndpoint({collectionId, endpoint}))
     }   
 
     return (
@@ -101,9 +101,9 @@ const CollectionsComponent = () => {
                 {listedCollections?.map((collection) =>
                     <div key={collection.id}>
                         <div style={{display:'flex'}}>
-                            <div style={{flexGrow:1}}>
+                            <div style={{flexGrow:1, marginRight:5}}>
                                 {renameId != collection.id ? 
-                                    <span>{collection.name}</span> :
+                                    <span style={{whiteSpace:"nowrap"}}>{collection.name}</span> :
                                     <input 
                                         onBlur={() => setRenameId("")} 
                                         value={collection.name} 
@@ -117,9 +117,9 @@ const CollectionsComponent = () => {
                             <button title="Remove Collection" onClick ={() => onRemoveCollectionClicked(collection.id)}>x</button>
 
                         </div>
-                        <div>
+                        <div style={{marginLeft:10}}>
                             {collection.endpoints?.map(endpoint => 
-                                <div onClick={() => onEndpointClicked(endpoint)} key={endpoint.id} style={{display:'flex'}}>
+                                <div onClick={() => onEndpointClicked(collection.id, endpoint)} key={endpoint.id} style={{display:'flex', fontSize:12}}>
                                     <div style={{marginRight:2}}>{endpoint.method}</div>
                                     <div style={{flexGrow:1}}>
                                         {renameId != endpoint.id ?
@@ -132,8 +132,8 @@ const CollectionsComponent = () => {
                                             }/>
                                         }
                                     </div>
-                                    <button title="Rename Endpoint" onClick={() => onRenameClicked(endpoint.id)}>R</button>
-                                    <button title="Remove Endpoint" onClick={() => onRemoveEndpointClicked(collection.id, endpoint.id)}>x</button>
+                                    <button title="Rename Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={() => onRenameClicked(endpoint.id)}>R</button>
+                                    <button title="Remove Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={() => onRemoveEndpointClicked(collection.id, endpoint.id)}>x</button>
                                 </div>
                             )}
                         </div>

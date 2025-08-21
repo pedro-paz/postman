@@ -1,4 +1,4 @@
-import { ChangeEvent, KeyboardEvent, useEffect, useState } from "react"
+import { ChangeEvent, KeyboardEvent, useEffect, useRef, useState } from "react"
 import { useServices } from "app/providers/service.provider";
 import RequestResponse from "models/requester/response";
 import styles from "./endpoint.module.scss"
@@ -12,11 +12,14 @@ const EndpointComponent = () => {
     const { requesterService } = useServices();
     const [ editEndpoint, setEditEndpoint ] = useState({} as Endpoint);
     const [ response, setResponse ] = useState(new RequestResponse());
+    const {storageService} = useServices();
     const savedEndpoint = useSelector((state: RootState) => state.endpoint?.currentEndpoint)
+    const collectionId = useRef("");
     const dispatch = useDispatch();
 
     useEffect(() => {
-        setEditEndpoint(savedEndpoint)
+        setEditEndpoint(savedEndpoint?.endpoint)
+        collectionId.current = savedEndpoint?.collectionId;
     },[savedEndpoint])
 
     const onMethodChanged = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -51,13 +54,17 @@ const EndpointComponent = () => {
         setEditEndpoint({...editEndpoint, headers: [...headers.filter((x,i) => i != index)]})
     }
 
+    const onSaveButtonClicked = () => {
+        storageService.editEndpoint(collectionId.current, editEndpoint);
+    }
+
 
     if(editEndpoint == null)
         return <div>No endpoint</div>
 
     return <>
         <div>
-            <button>Save</button>
+            <button onClick={onSaveButtonClicked}>Save</button>
             <div style={{display:"flex"}}>
                 <select value={editEndpoint.method} onChange={onMethodChanged}>
                     {Object.keys(Method).map(x => 
@@ -66,7 +73,7 @@ const EndpointComponent = () => {
                 </select>
                 <input  
                     onChange={onUrlChanged}
-                    value={editEndpoint.url}
+                    value={editEndpoint?.url ?? ""}
                     placeholder="URL"
                     style={{flexGrow:1}}
                 />
