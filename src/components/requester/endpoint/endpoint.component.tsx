@@ -9,7 +9,6 @@ const EndpointComponent = () => {
     const {endpoint, collectionId, response, loading} = useSelector(selectCurrentTab) ?? {}
     const dispatch = useDispatch<AppDispatch>();
 
-
     useEffect(() => {
         if (endpoint && !endpoint?.headers?.length)
             dispatch(editCurrentTab({

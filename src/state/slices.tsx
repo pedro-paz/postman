@@ -196,9 +196,7 @@ export const endpointSlice = createSlice({
       state.tabs = state.tabs.map(x => 
         x.endpoint.id == endpoint?.id ? {...x, response: {...response }, loading: false} : x)
     })
-
 });
-
 
 export const selectCurrentTab = createSelector(
   [(x: RootState) => x.endpoint.tabs, (x: RootState) => x.endpoint.currentTab],

@@ -63,16 +63,16 @@ const store = new Store()
 ipcMain.handle(IpcEvent.Fetch, async (event, [{url, request}]: { url: string, request: RequestInit }[]) => {
   const response = await fetch(url, request);  
   let body = "";
-  
   try {
-    body = await response.json()
+    body = await response.text()
   }
   catch(e){
-    console.error(`Unable to parse json response. Exception: ${e}`)
+    console.error(`Unable to parse read text. Exception: ${e}`)
   }
-
+  
   return {
-    status: response?.status ?? null,
+    status: response?.status,
+    statusText: response?.statusText,
     body
   } as RequestResponse
 })
