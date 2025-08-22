@@ -2,27 +2,19 @@ import { ChangeEvent, KeyboardEvent, useEffect } from "react"
 import Method from "constants/method";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch } from "state/store";
-import { editCurrentTab, performHttpRequest, saveEndpoint, selectCurrentTab } from "state/slices";
+import { editCurrentTab, performHttpRequest, selectCurrentTab, setEndpointHeaders } from "state/slices";
 import Utils from "utils";
 
 const EndpointComponent = () => {
-    const {endpoint, collectionId, response, loading} = useSelector(selectCurrentTab) ?? {}
+    const {endpoint, response, loading} = useSelector(selectCurrentTab) ?? {}
     const dispatch = useDispatch<AppDispatch>();
 
     useEffect(() => {
-        if (endpoint && !endpoint?.headers?.length)
-            dispatch(editCurrentTab({
-                ...endpoint, 
-                headers:[{key:"", value:"", id:Utils.CreateId()}]
-            }))
+        dispatch(setEndpointHeaders(endpoint))
     },[endpoint])
 
     const onSendButtonClicked = async () => {       
         dispatch(performHttpRequest({endpoint}))
-    }
-
-    const onSaveButtonClicked = () => {
-        dispatch(saveEndpoint({collectionId, endpoint}))
     }
 
     const onMethodChanged = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -60,8 +52,7 @@ const EndpointComponent = () => {
         return <div>No endpoint</div>
 
     return <>
-        <div>   
-            <button onClick={onSaveButtonClicked}>Save</button>
+        <div style={{flexGrow:1}}>   
             <div style={{display:"flex"}}>
                 <select value={endpoint.method} onChange={onMethodChanged}>
                     {Object.keys(Method).map(x => 

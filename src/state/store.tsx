@@ -16,10 +16,6 @@ export const store = configureStore({
         extraArgument: { storageService, requesterService }
       }
     })
-  // Adding the api middleware enables caching, invalidation, polling,
-  // and other useful features of `rtk-query`.
-//   middleware: (getDefaultMiddleware) =>
-//     getDefaultMiddleware().concat(usersApi.middleware),
 })
 
 export type RootState = ReturnType<typeof store.getState>

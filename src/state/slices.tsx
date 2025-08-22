@@ -5,7 +5,9 @@ import IStorageService from "interfaces/storage.service";
 import Collection from "models/requester/collection";
 import Endpoint from "models/requester/endpoint";
 import EndpointTab from "models/requester/tab";
+import Utils from "utils";
 import { RootState } from "./store";
+
 
 export const getCollections = createAsyncThunk('collections/get', async (_, thunkApi) => {
   try {
@@ -68,12 +70,15 @@ export const addEndpoint = createAsyncThunk('endpoint/add',
     }
 })
 
-export const saveEndpoint = createAsyncThunk('endpoint/save', 
-  async ({collectionId, endpoint}: {collectionId: string, endpoint: Endpoint}, thunkApi) => {
+export const saveCurrentEndpoint = createAsyncThunk('endpoint/save', 
+  async (_, thunkApi) => {
     try {
       const { storageService } = thunkApi.extra as { storageService: IStorageService }; 
-      await storageService.editEndpoint(collectionId, endpoint)
-      return {collectionId, endpoint};
+      const {endpoint: endpointState} = thunkApi.getState() as { endpoint: EndpointState }
+      const currentTab = endpointState.tabs?.find(x => x.endpoint.id == endpointState.currentTab)
+      if (!currentTab?.isEdit) return;
+      await storageService.editEndpoint(currentTab.collectionId, currentTab.endpoint)
+      return {collectionId: currentTab.collectionId, endpoint: currentTab.endpoint};
     } catch (error) {
       thunkApi.rejectWithValue(null);
     }
@@ -123,26 +128,31 @@ export const endpointSlice = createSlice({
   initialState: {
     collections:[],
     tabs:[],
-    currentTab: null
+    currentTab: null,
   } as EndpointState,
   reducers: {
     openTab(state:EndpointState, {payload}: PayloadAction<EndpointTab>) {
-      if (state.currentTab && state.currentTab == payload.endpoint?.id)
-        return;
-
+      if (state.currentTab && state.currentTab == payload.endpoint?.id) return;
       if (!state.tabs.find(x => x.endpoint.id == payload.endpoint.id))
         state.tabs = [...state.tabs, payload];
-
       state.currentTab = payload.endpoint.id;
     },
     closeTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
       state.tabs = [...state.tabs.filter(x => x.endpoint.id != payload.id)]
-
       if (state.currentTab == payload.id)
         state.currentTab = null
     },
     editCurrentTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-      state.tabs = state.tabs.map(x => x.endpoint.id == payload.id ? {...x, endpoint: payload, isEdit: true} : x)
+      const endpoint = state.tabs.find(x => x.endpoint.id == payload.id)
+      const isEdit = JSON.stringify(endpoint) != JSON.stringify(payload)
+      state.tabs = state.tabs.map(x => x.endpoint.id == payload.id ? {...x, endpoint: payload, isEdit} : x)
+    },
+    setEndpointHeaders(state: EndpointState, {payload}: PayloadAction<Endpoint>){
+      if (payload && !payload?.headers?.length){
+        const endpoint = state.tabs.find(x => x.endpoint.id == payload.id).endpoint
+        endpoint.headers = [{key:"", value:"", id: Utils.CreateId()}]
+      }
+
     }
   },
   extraReducers: builder => builder
@@ -165,10 +175,12 @@ export const endpointSlice = createSlice({
       collection.endpoints = [...collection?.endpoints ?? [], payload.newEndpoint]
       state.collections = [...state.collections]
     })
-    .addCase(saveEndpoint.fulfilled, (state, {payload}) => {
+    .addCase(saveCurrentEndpoint.fulfilled, (state, {payload}) => {
       const collection = state.collections.find(x => x.id == payload.collectionId);
       collection.endpoints = collection.endpoints.map(x => x.id == payload.endpoint.id ? payload.endpoint : x)
-      state.collections = [...state.collections]
+      const tab = state.tabs.find(x => x.endpoint.id == payload.endpoint.id)
+      tab.endpoint = payload.endpoint;
+      tab.isEdit = false;
     })
     .addCase(renameEndpoint.fulfilled, (state, {payload}) => {
       const collection = state.collections.find(x => x.id == payload.collectionId);
@@ -205,4 +217,4 @@ export const selectCurrentTab = createSelector(
   }
 );
 
-export const {openTab, closeTab, editCurrentTab } = endpointSlice.actions;
+export const {openTab, closeTab, editCurrentTab, setEndpointHeaders } = endpointSlice.actions;
