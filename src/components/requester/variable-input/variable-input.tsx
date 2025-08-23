@@ -1,7 +1,8 @@
-import { KeyboardEvent, FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent  } from "react"
+import { KeyboardEvent, FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent, MouseEvent  } from "react"
 import styles from "./styles.module.scss"
 import { selectCurrentTab } from "state/slices";
 import { useSelector } from "react-redux";
+import { createPortal } from "react-dom";
 
 interface VariableInputProps {
     value?: string, 
@@ -13,6 +14,7 @@ interface VariableInputProps {
 const VariableInput = (props: VariableInputProps) => {
     const {placeholder, value, style, onChange} = props;
     const [cursor, setCursor] = useState<{start:number, end:number}>(null);
+    const [tooltip, setTooltip] = useState<{left:number, top:number}>(null)
     const tab = useSelector(selectCurrentTab)
     const ref = useRef<HTMLDivElement>(null);
     const changes = useRef<{text:string, selection:{start:number, end:number}}[]>([])
@@ -125,6 +127,17 @@ const VariableInput = (props: VariableInputProps) => {
         return true
     }
 
+    const onMouseOver = (event: MouseEvent) => {
+        const target = event.target as HTMLSpanElement;
+        if (target?.tagName?.toUpperCase() != "SPAN") return;
+        const {left, top, height} = target.getBoundingClientRect();
+        setTooltip({left, top: top + height})
+    }
+
+    const onMouseLeave = (event: MouseEvent) => {
+        setTooltip(null);
+    }
+
     return <>
         <div 
             contentEditable
@@ -133,9 +146,17 @@ const VariableInput = (props: VariableInputProps) => {
             ref={(element) => {ref.current = element; createTokens(element)}}
             className={styles.variableInput}  
             onKeyDown={onKeyDown}
+            onMouseOver={onMouseOver}
             onInput={onInput}
             onBlur={onFocusOut}>
         </div>
+        {tooltip && createPortal(
+            <div onMouseLeave={onMouseLeave} style={{position:"absolute", zIndex:10, height: "auto", padding: 10, background: "green", top: tooltip?.top, left: tooltip?.left}}>
+                <input placeholder="Variable"/>
+            </div>,
+            document.body
+        )}
+      
     </>
 }
 
