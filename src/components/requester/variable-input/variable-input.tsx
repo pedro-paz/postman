@@ -1,9 +1,10 @@
-import { KeyboardEvent, FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent, MouseEvent  } from "react"
+import { KeyboardEvent, FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent, MouseEvent, ChangeEvent } from "react"
 import styles from "./styles.module.scss"
-import { selectCurrentTab } from "state/slices";
-import { useSelector } from "react-redux";
+import { editVariables, selectCurrentTab } from "state/slices";
+import { useDispatch, useSelector } from "react-redux";
 import { createPortal } from "react-dom";
-
+import { AppDispatch, RootState } from "state/store";
+import Variable from "models/requester/variable";
 interface VariableInputProps {
     value?: string, 
     style?:CSSProperties,
@@ -12,12 +13,15 @@ interface VariableInputProps {
 }
 
 const VariableInput = (props: VariableInputProps) => {
-    const {placeholder, value, style, onChange} = props;
+    const [variableTooltip, setVariableTooltip] = useState<{variable: string, left:number, top:number}>(null);
     const [cursor, setCursor] = useState<{start:number, end:number}>(null);
-    const [tooltip, setTooltip] = useState<{left:number, top:number}>(null)
-    const tab = useSelector(selectCurrentTab)
+    const {placeholder, value, style, onChange} = props;
+
+    const changes = useRef<{text:string, selection:{start:number, end:number}}[]>([]);
+    const variables = useSelector<RootState>(x => x.endpoint.variables) as Record<string, Variable>
+    const dispatch = useDispatch<AppDispatch>();
+    const tab = useSelector(selectCurrentTab);
     const ref = useRef<HTMLDivElement>(null);
-    const changes = useRef<{text:string, selection:{start:number, end:number}}[]>([])
 
     useEffect(() => {
       const input = ref.current;
@@ -28,6 +32,11 @@ const VariableInput = (props: VariableInputProps) => {
     useEffect(() => {
         changes.current = []
     },[tab.endpoint.id])
+
+    useEffect(() => {
+        console.log("variables", variables);
+        console.log("current", variableTooltip?.variable);
+    },[variables, variableTooltip?.variable])
 
     const saveSelection = (containerEl:HTMLDivElement) => {
         const range = window.getSelection().getRangeAt(0);
@@ -96,7 +105,7 @@ const VariableInput = (props: VariableInputProps) => {
         }
 
         if (isForward){
-            //
+            //TODO IMPLEMENT FORWARD
         }
 
     } 
@@ -131,11 +140,18 @@ const VariableInput = (props: VariableInputProps) => {
         const target = event.target as HTMLSpanElement;
         if (target?.tagName?.toUpperCase() != "SPAN") return;
         const {left, top, height} = target.getBoundingClientRect();
-        setTooltip({left, top: top + height})
+        const variable = target.textContent.replace(/[{}]/g,'');
+        setVariableTooltip({variable, left, top: top + height})  //TODO FIX MULTIPLE STATE CHANGES
     }
 
-    const onMouseLeave = (event: MouseEvent) => {
-        setTooltip(null);
+    const onMouseLeave = () => {
+        setVariableTooltip(null);
+    }
+
+    const onVariableChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const name = variableTooltip.variable;
+        const value = event.currentTarget.value;
+        dispatch(editVariables({name, value}))
     }
 
     return <>
@@ -150,9 +166,9 @@ const VariableInput = (props: VariableInputProps) => {
             onInput={onInput}
             onBlur={onFocusOut}>
         </div>
-        {tooltip && createPortal(
-            <div onMouseLeave={onMouseLeave} style={{position:"absolute", zIndex:10, height: "auto", padding: 10, background: "green", top: tooltip?.top, left: tooltip?.left}}>
-                <input placeholder="Variable"/>
+        {variableTooltip && createPortal(
+            <div onMouseLeave={onMouseLeave} style={{position:"absolute", zIndex:10, height: "auto", padding: 10, background: "green", top: variableTooltip?.top, left: variableTooltip?.left}}>
+                <input value={variables[variableTooltip.variable]?.value ?? ""} placeholder="Variable" onChange={onVariableChange}/>
             </div>,
             document.body
         )}

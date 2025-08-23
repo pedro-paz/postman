@@ -1,6 +1,7 @@
 enum NameSpaces {
     Collections = "collections",
-    Endpoints = "endpoints"
+    Endpoints = "endpoints",
+    Variables = "variables"
 }
 
 export default NameSpaces;

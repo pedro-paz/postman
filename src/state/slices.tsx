@@ -1,12 +1,13 @@
 import { createAsyncThunk, createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import Method from "constants/method";
+import { RootState } from "./store";
 import IRequesterService from "interfaces/requester.service";
 import IStorageService from "interfaces/storage.service";
 import Collection from "models/requester/collection";
 import Endpoint from "models/requester/endpoint";
 import EndpointTab from "models/requester/tab";
+import Method from "constants/method";
 import Utils from "utils";
-import { RootState } from "./store";
+import Variable from "models/requester/variable";
 
 
 export const getCollections = createAsyncThunk('collections/get', async (_, thunkApi) => {
@@ -15,7 +16,7 @@ export const getCollections = createAsyncThunk('collections/get', async (_, thun
     const collections = await storageService.getCollections();
     return collections;
   } catch (error) {
-    thunkApi.rejectWithValue(null);
+    return thunkApi.rejectWithValue(null);
   }
 })
 
@@ -26,7 +27,7 @@ export const removeCollection = createAsyncThunk('collection/remove',
       await storageService.removeCollection(collectionId)
       return {collectionId};
     } catch (error) {
-      thunkApi.rejectWithValue(null);
+      return thunkApi.rejectWithValue(null);
     }
 })
 
@@ -37,7 +38,7 @@ export const renameCollection = createAsyncThunk('collection/rename',
       await storageService.renameCollection(collectionId, name)
       return {collectionId, name};
     } catch (error) {
-      thunkApi.rejectWithValue(null);
+      return thunkApi.rejectWithValue(null);
     }
 })
 
@@ -51,7 +52,7 @@ export const addCollection = createAsyncThunk('collection/add',
       await storageService.addCollection(newCollection)
       return { newCollection };
     } catch (error) {
-      thunkApi.rejectWithValue(null);
+      return thunkApi.rejectWithValue(null);
     }
 })
 
@@ -66,7 +67,7 @@ export const addEndpoint = createAsyncThunk('endpoint/add',
       await storageService.addEndpoint(collectionId, newEndpoint)
       return { newEndpoint, collectionId };
     } catch (error) {
-      thunkApi.rejectWithValue(null);
+      return thunkApi.rejectWithValue(null);
     }
 })
 
@@ -92,7 +93,7 @@ export const renameEndpoint = createAsyncThunk('endpoint/rename',
       await storageService.renameEndpoint(collectionId, endpointId, name)
       return {collectionId, endpointId, name};
     } catch (error) {
-      thunkApi.rejectWithValue(null);
+      return thunkApi.rejectWithValue(null);
     }
 })
 
@@ -103,7 +104,7 @@ export const removeEndpoint = createAsyncThunk('endpoint/remove',
       await storageService.removeEndpoint(collectionId, endpointId)
       return {collectionId, endpointId};
     } catch (error) {
-      thunkApi.rejectWithValue(null);
+      return thunkApi.rejectWithValue(null);
     }
 })
 
@@ -114,14 +115,35 @@ export const performHttpRequest = createAsyncThunk('request/http',
       const response = await requesterService.performRequest(endpoint)
       return { endpoint, response };
     } catch (error) {
-      thunkApi.rejectWithValue(null);
+      return thunkApi.rejectWithValue(null);
     }
+})
+
+export const getVariables = createAsyncThunk('variables/get', async (_, thunkApi) => {
+  try {
+    const { storageService } = thunkApi.extra as { storageService: IStorageService }; 
+    const variables = await storageService.getVariables();
+    return variables;
+  } catch (error) {
+    return thunkApi.rejectWithValue(null);
+  }
+})
+
+export const editVariables = createAsyncThunk('variables/edit', async (payload: Variable, thunkApi) => {
+  try {
+    const { storageService } = thunkApi.extra as { storageService: IStorageService }; 
+    await storageService.editVariable(payload);
+    return payload;
+  } catch (error) {
+    return thunkApi.rejectWithValue(null);
+  }
 })
 
 export interface EndpointState {
     collections: Collection[],
     tabs: EndpointTab[],
     currentTab: string,
+    variables: Record<string, Variable>
 }
 
 export const endpointSlice = createSlice({
@@ -208,6 +230,12 @@ export const endpointSlice = createSlice({
       const {endpoint, response} = payload ?? {};
       state.tabs = state.tabs.map(x => 
         x.endpoint.id == endpoint?.id ? {...x, response: {...response }, loading: false} : x)
+    })
+    .addCase(getVariables.fulfilled, (state, {payload}) => {
+      state.variables = payload ?? {}
+    })
+    .addCase(editVariables.fulfilled, (state, {payload}) => {
+      state.variables[payload.name] = payload;
     })
 });
 

@@ -3,7 +3,7 @@ import CollectionsComponent from "./collections/collections.component";
 import EndpointComponent from "./endpoint/endpoint.component";
 import styles from "./requester.module.scss"
 import TabsComponent from "./tabs/tabs.component";
-import { getCollections, saveCurrentEndpoint } from "state/slices";
+import { getCollections, getVariables, saveCurrentEndpoint } from "state/slices";
 import { AppDispatch } from "state/store";
 import { useEffect } from "react";
 
@@ -12,6 +12,7 @@ const RequesterPage = () => {
 
     useEffect(() => {
         dispatch(getCollections())
+        dispatch(getVariables())
         window.addEventListener("keydown", (e) => {
             if (e.ctrlKey && e.key.toLowerCase() == "s")
                 dispatch(saveCurrentEndpoint())

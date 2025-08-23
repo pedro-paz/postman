@@ -5,6 +5,8 @@ import Collection from "models/requester/collection";
 import NameSpaces from "constants/namespaces";
 import Endpoint from "models/requester/endpoint";
 import Utils from "utils";
+import Variable from "models/requester/variable";
+
 class ElectronStoreService implements IStorageService {
     //Colections
     async getCollections(): Promise<Collection[]> {
@@ -79,6 +81,23 @@ class ElectronStoreService implements IStorageService {
         }])
         return true
     } 
+
+    //Variables
+    async getVariables(): Promise<Record<string, Variable>> {
+        const variables = await ipcRenderer.invoke(IpcEvent.GetElectronStore, [{
+            namespace: `${NameSpaces.Variables}`
+        }]) as Record<string, Variable> ?? {};
+
+        return variables;
+    }
+
+    async editVariable({name, value}: Variable): Promise<boolean>{
+        await ipcRenderer.invoke(IpcEvent.SetElectronStore, [{
+            namespace: `${NameSpaces.Variables}.${name}`,
+            data: value
+        }])
+        return true
+    }
 }
 
 export default ElectronStoreService;
