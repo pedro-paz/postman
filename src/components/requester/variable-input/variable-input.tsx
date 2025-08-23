@@ -1,5 +1,5 @@
 import { KeyboardEvent, FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent, MouseEvent, ChangeEvent } from "react"
-import styles from "./styles.module.scss"
+import s from "./styles.module.scss"
 import { editVariables, selectCurrentTab } from "state/slices";
 import { useDispatch, useSelector } from "react-redux";
 import { createPortal } from "react-dom";
@@ -13,7 +13,7 @@ interface VariableInputProps {
 }
 
 const VariableInput = (props: VariableInputProps) => {
-    const [variableTooltip, setVariableTooltip] = useState<{variable: string, left:number, top:number}>(null);
+    const [tooltip, setTooltip] = useState<{variable: string, left:number, top:number}>(null);
     const [cursor, setCursor] = useState<{start:number, end:number}>(null);
     const {placeholder, value, style, onChange} = props;
 
@@ -35,8 +35,8 @@ const VariableInput = (props: VariableInputProps) => {
 
     useEffect(() => {
         console.log("variables", variables);
-        console.log("current", variableTooltip?.variable);
-    },[variables, variableTooltip?.variable])
+        console.log("current", tooltip?.variable);
+    },[variables, tooltip?.variable])
 
     const saveSelection = (containerEl:HTMLDivElement) => {
         const range = window.getSelection().getRangeAt(0);
@@ -132,24 +132,31 @@ const VariableInput = (props: VariableInputProps) => {
         const text = element.innerText;
         const tokens = text.match(/{{[^{}]+}}|({{[^{])|([{}])|([^{}\s]+|[\s]+)/g)
         if (!tokens?.length) return false;
-        element.innerHTML = tokens.map(x => x.match(/{{.+}}/) ? `<span style="background:red; margin:0 2px">${x}</span>` : x).join("");
+        element.innerHTML = tokens.map(x => x.match(/{{.+}}/) 
+            ?  `<span class="${s.tag} ${variables[getVarName(x)]?.value ? s.y : s.n}">${x} </span>` 
+            : x
+        ).join("");
         return true
+    }
+
+    const getVarName = (value:string) => {
+        return value.replace(/[{}]/g,'')
     }
 
     const onMouseOver = (event: MouseEvent) => {
         const target = event.target as HTMLSpanElement;
         if (target?.tagName?.toUpperCase() != "SPAN") return;
         const {left, top, height} = target.getBoundingClientRect();
-        const variable = target.textContent.replace(/[{}]/g,'');
-        setVariableTooltip({variable, left, top: top + height})  //TODO FIX MULTIPLE STATE CHANGES
+        const variable = getVarName(target.textContent);
+        setTooltip({variable, left, top: top + height})  //TODO FIX MULTIPLE STATE CHANGES
     }
 
     const onMouseLeave = () => {
-        setVariableTooltip(null);
+        setTooltip(null);
     }
 
     const onVariableChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const name = variableTooltip.variable;
+        const name = tooltip.variable;
         const value = event.currentTarget.value;
         dispatch(editVariables({name, value}))
     }
@@ -160,15 +167,15 @@ const VariableInput = (props: VariableInputProps) => {
             {...{placeholder, style}} 
             dangerouslySetInnerHTML={{__html: value}}
             ref={(element) => {ref.current = element; createTokens(element)}}
-            className={styles.variableInput}  
+            className={s.variableInput}  
             onKeyDown={onKeyDown}
             onMouseOver={onMouseOver}
             onInput={onInput}
             onBlur={onFocusOut}>
         </div>
-        {variableTooltip && createPortal(
-            <div onMouseLeave={onMouseLeave} style={{position:"absolute", zIndex:10, height: "auto", padding: 10, background: "green", top: variableTooltip?.top, left: variableTooltip?.left}}>
-                <input value={variables[variableTooltip.variable]?.value ?? ""} placeholder="Variable" onChange={onVariableChange}/>
+        {tooltip && createPortal(
+            <div onMouseLeave={onMouseLeave} style={{position:"absolute", zIndex:10, height: "auto", padding: 10, background: "green", top: tooltip?.top, left: tooltip?.left}}>
+                <input value={variables[tooltip.variable]?.value.trim() ?? ""} placeholder="Variable" onChange={onVariableChange}/>
             </div>,
             document.body
         )}

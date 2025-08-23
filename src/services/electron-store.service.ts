@@ -91,10 +91,10 @@ class ElectronStoreService implements IStorageService {
         return variables;
     }
 
-    async editVariable({name, value}: Variable): Promise<boolean>{
+    async editVariable(variable: Variable): Promise<boolean>{
         await ipcRenderer.invoke(IpcEvent.SetElectronStore, [{
-            namespace: `${NameSpaces.Variables}.${name}`,
-            data: value
+            namespace: `${NameSpaces.Variables}.${variable.name}`,
+            data: variable
         }])
         return true
     }
