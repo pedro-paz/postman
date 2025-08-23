@@ -1,0 +1,142 @@
+import { KeyboardEvent, FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent  } from "react"
+import styles from "./styles.module.scss"
+import { selectCurrentTab } from "state/slices";
+import { useSelector } from "react-redux";
+
+interface VariableInputProps {
+    value?: string, 
+    style?:CSSProperties,
+    placeholder?: string,  
+    onChange?:(value: string) => void
+}
+
+const VariableInput = (props: VariableInputProps) => {
+    const {placeholder, value, style, onChange} = props;
+    const [cursor, setCursor] = useState<{start:number, end:number}>(null);
+    const tab = useSelector(selectCurrentTab)
+    const ref = useRef<HTMLDivElement>(null);
+    const changes = useRef<{text:string, selection:{start:number, end:number}}[]>([])
+
+    useEffect(() => {
+      const input = ref.current;
+      createTokens(ref.current)
+      if (input) restoreSelection(input, cursor)
+   }, [ref, cursor, value]);
+
+    useEffect(() => {
+        changes.current = []
+    },[tab.endpoint.id])
+
+    const saveSelection = (containerEl:HTMLDivElement) => {
+        const range = window.getSelection().getRangeAt(0);
+        const preSelectionRange = range.cloneRange();
+        preSelectionRange.selectNodeContents(containerEl);
+        preSelectionRange.setEnd(range.startContainer, range.startOffset);
+        const start = preSelectionRange.toString().length;
+
+        return {
+            start: start,
+            end: start + range.toString().length
+        };
+    };
+
+    const restoreSelection = (containerEl:HTMLDivElement, savedSel: {start: number, end: number}) => {
+        if (!savedSel) return;
+        let charIndex = 0
+        const range = document.createRange();
+        range.setStart(containerEl, 0);
+        range.collapse(true);
+        const nodeStack = [containerEl] as ChildNode[]
+        let node = null;
+        let foundStart = false;
+        let stop = false;
+
+        while (!stop && (node = nodeStack.pop())) {
+            if (node.nodeType == 3) {
+                const nextCharIndex = charIndex + node.textContent?.length;
+                if (!foundStart && savedSel.start >= charIndex && savedSel.start <= nextCharIndex) {
+                    range.setStart(node, savedSel.start - charIndex);
+                    foundStart = true;
+                }
+                if (foundStart && savedSel.end >= charIndex && savedSel.end <= nextCharIndex) {
+                    range.setEnd(node, savedSel.end - charIndex);
+                    stop = true;
+                }
+                charIndex = nextCharIndex;
+            } else {
+                let i = node.childNodes.length;
+                while (i--) {
+                    nodeStack.push(node.childNodes[i]);
+                }
+            }
+        }
+
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+    }
+
+    const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        const isUndo = e.key.toLowerCase() == "z" && e.ctrlKey;
+        const isForward = e.key.toLowerCase() == "y" && e.ctrlKey;
+
+        if (isUndo){
+            changes.current.pop()
+            const lastChange = changes.current[changes.current.length - 1];
+            if (lastChange){
+                setCursor(lastChange.selection);
+                onChange(lastChange.text)
+            }
+            else{
+                setCursor({start:0, end:0})
+                onChange("")
+            }
+        }
+
+        if (isForward){
+            //
+        }
+
+    } 
+
+    const onInput = (e: FormEvent<HTMLDivElement>) => {
+        const element = e.currentTarget;
+        const text = element.innerText;
+        if (value == text) return;
+        const selection = saveSelection(element);
+        changes.current.push({text, selection})  
+        setCursor(selection);
+        value != text && onChange && onChange(text);
+        createTokens(element)
+    } 
+
+    const onFocusOut = (e: FocusEvent<HTMLDivElement>) => {
+        const element = e.currentTarget;
+        if (element.innerText.trim() == "")
+            element.innerHTML = ""
+    }
+
+    const createTokens = (element: HTMLDivElement) => {
+        if(!element) return false;
+        const text = element.innerText;
+        const tokens = text.match(/{{[^{}]+}}|({{[^{])|([{}])|([^{}\s]+|[\s]+)/g)
+        if (!tokens?.length) return false;
+        element.innerHTML = tokens.map(x => x.match(/{{.+}}/) ? `<span style="background:red; margin:0 2px">${x}</span>` : x).join("");
+        return true
+    }
+
+    return <>
+        <div 
+            contentEditable
+            {...{placeholder, style}} 
+            dangerouslySetInnerHTML={{__html: value}}
+            ref={(element) => {ref.current = element; createTokens(element)}}
+            className={styles.variableInput}  
+            onKeyDown={onKeyDown}
+            onInput={onInput}
+            onBlur={onFocusOut}>
+        </div>
+    </>
+}
+
+export default VariableInput

@@ -76,7 +76,10 @@ export const saveCurrentEndpoint = createAsyncThunk('endpoint/save',
       const { storageService } = thunkApi.extra as { storageService: IStorageService }; 
       const {endpoint: endpointState} = thunkApi.getState() as { endpoint: EndpointState }
       const currentTab = endpointState.tabs?.find(x => x.endpoint.id == endpointState.currentTab)
-      if (!currentTab?.isEdit) return;
+      if (!currentTab?.isEdit) {
+        thunkApi.rejectWithValue(null);
+        return;
+      }
       await storageService.editEndpoint(currentTab.collectionId, currentTab.endpoint)
       return {collectionId: currentTab.collectionId, endpoint: currentTab.endpoint};
     } catch (error) {

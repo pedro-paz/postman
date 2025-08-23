@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch } from "state/store";
 import { editCurrentTab, performHttpRequest, selectCurrentTab, setEndpointHeaders } from "state/slices";
 import Utils from "utils";
+import VariableInput from "../variable-input/variable-input";
 
 const EndpointComponent = () => {
     const {endpoint, response, loading} = useSelector(selectCurrentTab) ?? {}
@@ -22,8 +23,8 @@ const EndpointComponent = () => {
         dispatch(editCurrentTab({...endpoint, method }))
     }
 
-    const onUrlChanged = (event: ChangeEvent<HTMLInputElement>) => {
-        dispatch(editCurrentTab({...endpoint, url: event.currentTarget.value}))
+    const onUrlChanged = (url: string) => {
+        dispatch(editCurrentTab({...endpoint, url }))
     }
 
     const onHeaderKeyUp = (e:KeyboardEvent<HTMLInputElement>, i:number) => {        
@@ -52,17 +53,19 @@ const EndpointComponent = () => {
         return <div>No endpoint</div>
 
     return <>
+
         <div style={{flexGrow:1}}>   
+
             <div style={{display:"flex"}}>
                 <select value={endpoint.method} onChange={onMethodChanged}>
                     {Object.keys(Method).map(x => 
                         <option key={x} value={x}>{x}</option>
                     )}
                 </select>
-                <input  
+                <VariableInput
+                    placeholder="URL"
                     onChange={onUrlChanged}
                     value={endpoint?.url ?? ""}
-                    placeholder="URL"
                     style={{flexGrow:1}}
                 />
                 <button onClick={onSendButtonClicked} disabled={loading}>Send</button>
