@@ -1,10 +1,11 @@
-import { KeyboardEvent, FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent, MouseEvent, ChangeEvent } from "react"
+import { FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent, MouseEvent, ChangeEvent } from "react"
 import s from "./styles.module.scss"
-import { editVariables, selectCurrentTab } from "state/slices";
+import { editVariables } from "state/slices";
 import { useDispatch, useSelector } from "react-redux";
 import { createPortal } from "react-dom";
 import { AppDispatch, RootState } from "state/store";
 import Variable from "models/requester/variable";
+
 interface VariableInputProps {
     value?: string, 
     style?:CSSProperties,
@@ -13,31 +14,46 @@ interface VariableInputProps {
 }
 
 const VariableInput = (props: VariableInputProps) => {
-    const [tooltip, setTooltip] = useState<{variable: string, left:number, top:number}>(null);
-    const [cursor, setCursor] = useState<{start:number, end:number}>(null);
+    const [tooltip, setTooltip] = useState<{left:number, top:number}>(null);
+    const [variable, setVariable] = useState<Variable>();
     const {placeholder, value, style, onChange} = props;
 
-    const changes = useRef<{text:string, selection:{start:number, end:number}}[]>([]);
     const variables = useSelector<RootState>(x => x.endpoint.variables) as Record<string, Variable>
     const dispatch = useDispatch<AppDispatch>();
-    const tab = useSelector(selectCurrentTab);
-    const ref = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-      const input = ref.current;
-      createTokens(ref.current)
-      if (input) restoreSelection(input, cursor)
-   }, [ref, cursor, value]);
+        const onMouseOver = (e: globalThis.MouseEvent) => {
+            const target = e.target as HTMLElement
+            if (!target.closest) return;
+            if (!target.closest(".variable-tooltip") && !target.closest(".variable-tag"))
+                setTooltip(null)
+                return;
+            
+        }
+        window.addEventListener("mouseover", onMouseOver)
+        return () => window.removeEventListener("mouseover", onMouseOver)
+    },[])
 
     useEffect(() => {
-        changes.current = []
-    },[tab.endpoint.id])
+        const input = inputRef.current;
+        const selection = saveSelection(input)
+        input.innerHTML = value;
+        const tokensCreated = createTokens(input)
+        tokensCreated && restoreSelection(input, selection)
+    },[value])
 
     useEffect(() => {
-        console.log("variables", variables);
-        console.log("current", tooltip?.variable);
-    },[variables, tooltip?.variable])
+        !tooltip && variable && editVariable()
+    },[tooltip])
 
+    useEffect(() => {
+        const isInputFocused = document.activeElement == inputRef.current;
+        const selection = saveSelection(inputRef.current)
+        createTokens(inputRef.current)
+        isInputFocused && restoreSelection(inputRef.current, selection)
+    },[variable])
+    
     const saveSelection = (containerEl:HTMLDivElement) => {
         const range = window.getSelection().getRangeAt(0);
         const preSelectionRange = range.cloneRange();
@@ -87,38 +103,10 @@ const VariableInput = (props: VariableInputProps) => {
         sel.addRange(range);
     }
 
-    const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-        const isUndo = e.key.toLowerCase() == "z" && e.ctrlKey;
-        const isForward = e.key.toLowerCase() == "y" && e.ctrlKey;
-
-        if (isUndo){
-            changes.current.pop()
-            const lastChange = changes.current[changes.current.length - 1];
-            if (lastChange){
-                setCursor(lastChange.selection);
-                onChange(lastChange.text)
-            }
-            else{
-                setCursor({start:0, end:0})
-                onChange("")
-            }
-        }
-
-        if (isForward){
-            //TODO IMPLEMENT FORWARD
-        }
-
-    } 
-
     const onInput = (e: FormEvent<HTMLDivElement>) => {
         const element = e.currentTarget;
         const text = element.innerText;
-        if (value == text) return;
-        const selection = saveSelection(element);
-        changes.current.push({text, selection})  
-        setCursor(selection);
         value != text && onChange && onChange(text);
-        createTokens(element)
     } 
 
     const onFocusOut = (e: FocusEvent<HTMLDivElement>) => {
@@ -132,8 +120,11 @@ const VariableInput = (props: VariableInputProps) => {
         const text = element.innerText;
         const tokens = text.match(/{{[^{}]+}}|({{[^{])|([{}])|([^{}\s]+|[\s]+)/g)
         if (!tokens?.length) return false;
+        const getVariable = (varName: string) => 
+            variable && variable.name == varName ? variable : variables[varName]
+        
         element.innerHTML = tokens.map(x => x.match(/{{.+}}/) 
-            ?  `<span class="${s.tag} ${variables[getVarName(x)]?.value ? s.y : s.n}">${x} </span>` 
+            ? `<span class="variable-tag ${s.tag} ${getVariable(getVarName(x))?.value ? s.y : s.n}">${x}</span>` 
             : x
         ).join("");
         return true
@@ -144,38 +135,41 @@ const VariableInput = (props: VariableInputProps) => {
     }
 
     const onMouseOver = (event: MouseEvent) => {
+        if (tooltip) return;
         const target = event.target as HTMLSpanElement;
         if (target?.tagName?.toUpperCase() != "SPAN") return;
         const {left, top, height} = target.getBoundingClientRect();
-        const variable = getVarName(target.textContent);
-        setTooltip({variable, left, top: top + height})  //TODO FIX MULTIPLE STATE CHANGES
+        const name = getVarName(target.textContent);
+        const value = variables[name]?.value ?? "";
+        setTooltip({left, top: top + height});
+        setVariable({name, value})
     }
 
-    const onMouseLeave = () => {
-        setTooltip(null);
-    }
-
-    const onVariableChange = (event: ChangeEvent<HTMLInputElement>) => {
-        const name = tooltip.variable;
-        const value = event.currentTarget.value;
-        dispatch(editVariables({name, value}))
+    const editVariable = () => {
+        if (!variable) return;
+        dispatch(editVariables(variable))
     }
 
     return <>
         <div 
-            contentEditable
-            {...{placeholder, style}} 
-            dangerouslySetInnerHTML={{__html: value}}
-            ref={(element) => {ref.current = element; createTokens(element)}}
+            {...{placeholder}}
+            ref={inputRef}
+            contentEditable={true}
+            style={style}
             className={s.variableInput}  
-            onKeyDown={onKeyDown}
             onMouseOver={onMouseOver}
-            onInput={onInput}
-            onBlur={onFocusOut}>
+            onBlur={onFocusOut}
+            onInput={onInput}>
         </div>
-        {tooltip && createPortal(
-            <div onMouseLeave={onMouseLeave} style={{position:"absolute", zIndex:10, height: "auto", padding: 10, background: "green", top: tooltip?.top, left: tooltip?.left}}>
-                <input value={variables[tooltip.variable]?.value.trim() ?? ""} placeholder="Variable" onChange={onVariableChange}/>
+        {variable && tooltip && createPortal(
+            <div 
+                className="variable-tooltip" style={{position:"absolute", zIndex:10, height: "auto", padding: 10, background: "green", top: tooltip?.top, left: tooltip?.left}}>
+                <input 
+                    value={variable.value} 
+                    placeholder="Variable" 
+                    onChange={e => setVariable({...variable, value: e.currentTarget.value})}
+                    onBlur={editVariable}
+                />
             </div>,
             document.body
         )}
