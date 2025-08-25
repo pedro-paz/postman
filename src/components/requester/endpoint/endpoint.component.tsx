@@ -70,43 +70,32 @@ const EndpointComponent = () => {
                 />
                 <button onClick={onSendButtonClicked} disabled={loading}>Send</button>
             </div>
-            <table style={{width:'100%'}}>
-                <thead>
-                    <tr>
-                        <td>Header</td>
-                        <td>Key</td>
-                        <td></td>
-                    </tr>
-                </thead>
-                <tbody>
-                    {endpoint?.headers?.map(({key, value}, i) => {
-                        return <tr key={i}>
-                            <td>
-                                <VariableInput 
-                                    style={{width:'100%', padding:0}} 
-                                    value={key} 
-                                    onChange={(e) => onHeaderChange(e,i,'key')} 
-                                    onKeyUp={(e) => onHeaderKeyUp(e,i)}
-                                />
-                
-                            </td>
-                            <td>
-                                <VariableInput 
-                                    style={{width:'100%', padding:0}} 
-                                    value={value} 
-                                    onChange={(e) => onHeaderChange(e,i,'value')} 
-                                    onKeyUp={(e) => onHeaderKeyUp(e,i)}
-                                />
-                            </td>
-                            <td style={{width:0}}>
-                                {i < endpoint.headers?.length - 1 ? 
-                                    <button onClick={() => onRemoveHeaderButtonClicked(i)}>X</button> : 
-                                    null}
-                            </td>
-                        </tr>
-                    })}
-                </tbody>
-            </table>
+                {endpoint?.headers?.map(({key, value}, i) => {
+                    return <div key={i} style={{display:'flex', width:'100%'}}>
+                        <div style={{width:"50%", whiteSpace: "nowrap", overflow:'hidden'}}>
+                            <VariableInput 
+                                style={{padding:0}} 
+                                value={key} 
+                                onChange={(e) => onHeaderChange(e,i,'key')} 
+                                onKeyUp={(e) => onHeaderKeyUp(e,i)}
+                            />
+            
+                        </div>
+                        <div style={{width:"50%", whiteSpace: "nowrap"}}>
+                            <VariableInput 
+                                style={{width:'100%', padding:0, overflow:'hidden'}} 
+                                value={value} 
+                                onChange={(e) => onHeaderChange(e,i,'value')} 
+                                onKeyUp={(e) => onHeaderKeyUp(e,i)}
+                            />
+                        </div>
+                        <div style={{width:25}}>
+                            {i < endpoint.headers?.length - 1 ? 
+                                <button onClick={() => onRemoveHeaderButtonClicked(i)}>X</button> : 
+                                null}
+                        </div>
+                    </div>
+                })}
             <div>
                 <textarea
                     placeholder="Response"

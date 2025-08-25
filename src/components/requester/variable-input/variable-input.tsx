@@ -162,17 +162,17 @@ const VariableInput = (props: VariableInputProps) => {
     }
 
     return <>
-        <div 
-            {...{placeholder}}
-            ref={inputRef}
-            contentEditable={true}
-            style={style}
-            className={s.variableInput}  
-            onKeyUp={onKeyUp}
-            onMouseOver={onMouseOver}
-            onBlur={onFocusOut}
-            onInput={onInput}>
-            
+        <div className={s.variableInput} style={style}>
+            <div 
+                {...{placeholder}}
+                ref={inputRef}
+                contentEditable={true}
+                onKeyUp={onKeyUp}
+                onMouseOver={onMouseOver}
+                onBlur={onFocusOut}
+                onInput={onInput}>
+                
+            </div>
         </div>
         {variable && tooltip && createPortal(
             <div 

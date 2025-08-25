@@ -5,9 +5,14 @@
 }
 
 .variableInput{
-  padding: 0 5px;
   border:1px solid grey;
   height:20;
+  white-space: nowrap;
+  overflow:hidden;
+
+  & > div{
+      padding: 0 5px;
+  }
 }
 
 .tag{
