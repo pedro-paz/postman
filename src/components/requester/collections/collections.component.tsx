@@ -7,7 +7,7 @@ import { AppDispatch, RootState } from "state/store";
 
 const CollectionsComponent = () => {
     const [ listedCollections, setListedCollections ] = useState<Collection[]>([])
-    const [ renameId, setRenameId] = useState<string>("");
+    const [ rename, setRename] = useState<{id: string, value: string}>(null);
     const [ search, setSearch ] = useState("");
     const collections = useSelector<RootState>(state => state.endpoint.collections) as Collection[]
     const dispatch = useDispatch<AppDispatch>();
@@ -30,7 +30,7 @@ const CollectionsComponent = () => {
             )] 
         )
     },[search, collections])
-
+    
     const onAddCollectionClicked = () => {
         dispatch(addCollection())
     }
@@ -39,21 +39,19 @@ const CollectionsComponent = () => {
         dispatch(removeCollection({collectionId}))
     }
 
-    const onCollectionNameChanged = (event: ChangeEvent<HTMLInputElement>, collectionId: string) => {
-        dispatch(renameCollection({collectionId, name: event.currentTarget.value}))
+    const onCollectionNameChanged = (collectionId: string) => {
+        dispatch(renameCollection({collectionId, name: rename.value}))
+        setRename(null);
     }
 
-    const onEndpointNameChanged = (event: ChangeEvent<HTMLInputElement>, collectionId: string, endpointId: string) => {
-        dispatch(renameEndpoint({collectionId, endpointId, name: event.currentTarget.value}))
+    const onEndpointNameChanged = (collectionId: string, endpointId: string) => {
+        dispatch(renameEndpoint({collectionId, endpointId, name: rename.value}))
+        setRename(null);
     }
 
     const onRemoveEndpointClicked = (event: React.MouseEvent, collectionId: string, endpointId: string) => {
         event.stopPropagation();
         dispatch(removeEndpoint({collectionId, endpointId}))
-    }
-
-    const onRenameClicked = (id: string) => {
-        setRenameId(id)
     }
 
     const onNewEndpointClicked = (collectionId: string) => {
@@ -69,6 +67,15 @@ const CollectionsComponent = () => {
         dispatch(openTab({collectionId, endpoint}))
     }   
 
+    const onRenameClicked = (e: React.MouseEvent, id: string, value: string) => {
+        setRename({id, value}); 
+        e.stopPropagation()
+    }
+
+    useEffect(() => {
+        console.log(rename)
+    },[rename])
+
     return (
         <div>
             <div style={{display:"flex"}}>
@@ -80,37 +87,38 @@ const CollectionsComponent = () => {
                     <div key={collection.id}>
                         <div style={{display:'flex'}}>
                             <div style={{flexGrow:1, marginRight:5}}>
-                                {renameId != collection.id ? 
-                                    <span style={{whiteSpace:"nowrap"}}>{collection.name}</span> :
+                                {rename && rename.id == collection.id ?
                                     <input 
-                                        onBlur={() => setRenameId("")} 
-                                        value={collection.name} 
-                                        ref={(element) => {element?.focus()}}
-                                        onChange={(e) => onCollectionNameChanged(e, collection.id)}
-                                    />
+                                        onBlur={() => onCollectionNameChanged(collection.id)} 
+                                        value={rename.value} 
+                                        ref={(element) => {element?.focus();}}
+                                        onChange={(e) => setRename({...rename, value: e.currentTarget.value})}
+                                    /> :
+                                    <span style={{whiteSpace:"nowrap"}}>{collection.name}</span> 
+
                                 }
                             </div>
-                            <button title="Rename Collection" onClick ={() => onRenameClicked(collection.id)}>R</button>
+                            <button title="Rename Collection" onClick ={() => setRename({id: collection.id, value: collection.name})}>R</button>
                             <button title="Add Endpoint" onClick ={() => onNewEndpointClicked(collection.id)}>+</button>
                             <button title="Remove Collection" onClick ={() => onRemoveCollectionClicked(collection.id)}>x</button>
-
                         </div>
                         <div style={{marginLeft:10}}>
                             {collection.endpoints?.map(endpoint => 
                                 <div onClick={() => onEndpointClicked(collection.id, endpoint)} key={endpoint.id} style={{display:'flex', fontSize:12}}>
                                     <div style={{marginRight:2}}>{endpoint.method}</div>
                                     <div style={{flexGrow:1}}>
-                                        {renameId != endpoint.id ?
-                                            <span>{endpoint.name}</span> :
+                                        {rename && rename.id == endpoint.id ?
                                             <input  
-                                                onBlur={() => setRenameId("")} 
-                                                value={endpoint.name} 
-                                                ref={(element) => {element?.focus()}}
-                                                onChange={(e) => onEndpointNameChanged(e, collection.id, endpoint.id)
-                                            }/>
-                                        }
+                                                onBlur={() => onEndpointNameChanged(collection.id, endpoint.id)} 
+                                                value={rename.value} 
+                                                ref={(element) => {element?.focus();}}
+                                                onChange={(e) => setRename({...rename, value: e.currentTarget.value})}
+                                            /> : 
+                                            <span>{endpoint.name}</span> 
+
+                                         }
                                     </div>
-                                    <button title="Rename Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={() => onRenameClicked(endpoint.id)}>R</button>
+                                    <button title="Rename Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={(e) => {onRenameClicked(e,endpoint.id, endpoint.name)}}>R</button>
                                     <button title="Remove Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={(e) => onRemoveEndpointClicked(e, collection.id, endpoint.id)}>x</button>
                                 </div>
                             )}
