@@ -1,4 +1,4 @@
-import { FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent, MouseEvent, ChangeEvent } from "react"
+import { FocusEvent, CSSProperties, useRef, useState, useEffect, FormEvent, MouseEvent, KeyboardEvent} from "react"
 import s from "./styles.module.scss"
 import { editVariables } from "state/slices";
 import { useDispatch, useSelector } from "react-redux";
@@ -11,12 +11,13 @@ interface VariableInputProps {
     style?:CSSProperties,
     placeholder?: string,  
     onChange?:(value: string) => void
+    onKeyUp?:(e: KeyboardEvent<HTMLDivElement>) => void
 }
 
 const VariableInput = (props: VariableInputProps) => {
     const [tooltip, setTooltip] = useState<{left:number, top:number}>(null);
     const [variable, setVariable] = useState<Variable>();
-    const {placeholder, value, style, onChange} = props;
+    const {placeholder, value, style, onChange, onKeyUp} = props;
 
     const variables = useSelector<RootState>(x => x.endpoint.variables) as Record<string, Variable>
     const dispatch = useDispatch<AppDispatch>();
@@ -48,23 +49,40 @@ const VariableInput = (props: VariableInputProps) => {
     },[tooltip])
 
     useEffect(() => {
+        if (!variable) return;
         const isInputFocused = document.activeElement == inputRef.current;
         const selection = saveSelection(inputRef.current)
         createTokens(inputRef.current)
         isInputFocused && restoreSelection(inputRef.current, selection)
     },[variable])
+
+
+    useEffect(() => {
+        const isInputFocused = document.activeElement == inputRef.current;
+        const selection = saveSelection(inputRef.current)
+        createTokens(inputRef.current)
+        isInputFocused && restoreSelection(inputRef.current, selection)
+    },[variables])
     
     const saveSelection = (containerEl:HTMLDivElement) => {
-        const range = window.getSelection().getRangeAt(0);
-        const preSelectionRange = range.cloneRange();
-        preSelectionRange.selectNodeContents(containerEl);
-        preSelectionRange.setEnd(range.startContainer, range.startOffset);
-        const start = preSelectionRange.toString().length;
+        try{
+            const range = window.getSelection().getRangeAt(0)
+            const preSelectionRange = range.cloneRange();
+            preSelectionRange.selectNodeContents(containerEl);
+            preSelectionRange.setEnd(range.startContainer, range.startOffset);
+            const start = preSelectionRange.toString().length;
 
-        return {
-            start: start,
-            end: start + range.toString().length
-        };
+            return {
+                start: start,
+                end: start + range.toString().length
+            };
+        }
+        catch(e){
+            return {
+                start: 0,
+                end: 0
+            };
+        }
     };
 
     const restoreSelection = (containerEl:HTMLDivElement, savedSel: {start: number, end: number}) => {
@@ -113,6 +131,7 @@ const VariableInput = (props: VariableInputProps) => {
         const element = e.currentTarget;
         if (element.innerText.trim() == "")
             element.innerHTML = ""
+        setVariable(null)
     }
 
     const createTokens = (element: HTMLDivElement) => {
@@ -148,6 +167,7 @@ const VariableInput = (props: VariableInputProps) => {
     const editVariable = () => {
         if (!variable) return;
         dispatch(editVariables(variable))
+        setVariable(null)
     }
 
     return <>
@@ -157,9 +177,11 @@ const VariableInput = (props: VariableInputProps) => {
             contentEditable={true}
             style={style}
             className={s.variableInput}  
+            onKeyUp={onKeyUp}
             onMouseOver={onMouseOver}
             onBlur={onFocusOut}
             onInput={onInput}>
+            
         </div>
         {variable && tooltip && createPortal(
             <div 

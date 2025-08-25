@@ -27,18 +27,18 @@ const EndpointComponent = () => {
         dispatch(editCurrentTab({...endpoint, url }))
     }
 
-    const onHeaderKeyUp = (e:KeyboardEvent<HTMLInputElement>, i:number) => {        
-        if (i == endpoint.headers.length - 1 && e.currentTarget.value.length > 0)
+    const onHeaderKeyUp = (e:KeyboardEvent<HTMLDivElement>, i:number) => {        
+        if (i == endpoint.headers.length - 1 && e.currentTarget.textContent.length > 0)
             dispatch(editCurrentTab({
                 ...endpoint, 
                 headers: [...endpoint.headers, {id: Utils.CreateId(), key: "", value: ""}]
             }))
     }
 
-    const onHeaderChange = (e:ChangeEvent<HTMLInputElement>, index:number, property: 'value' | 'key') => {    
+    const onHeaderChange = (value: string, index:number, property: 'value' | 'key') => {    
         dispatch(editCurrentTab({
             ...endpoint, 
-            headers: endpoint.headers.map((x,i) => index == i ? {...x, [property]: e.currentTarget.value} : x)
+            headers: endpoint.headers.map((x,i) => index == i ? {...x, [property]: value} : x)
         }))
     }
     
@@ -82,19 +82,20 @@ const EndpointComponent = () => {
                     {endpoint?.headers?.map(({key, value}, i) => {
                         return <tr key={i}>
                             <td>
-                                <input 
+                                <VariableInput 
                                     style={{width:'100%', padding:0}} 
                                     value={key} 
                                     onChange={(e) => onHeaderChange(e,i,'key')} 
                                     onKeyUp={(e) => onHeaderKeyUp(e,i)}
                                 />
+                
                             </td>
                             <td>
-                                <input 
+                                <VariableInput 
                                     style={{width:'100%', padding:0}} 
                                     value={value} 
                                     onChange={(e) => onHeaderChange(e,i,'value')} 
-                                    onKeyUp={(e) => onHeaderKeyUp(e,i)}  
+                                    onKeyUp={(e) => onHeaderKeyUp(e,i)}
                                 />
                             </td>
                             <td style={{width:0}}>

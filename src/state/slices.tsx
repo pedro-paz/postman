@@ -235,7 +235,7 @@ export const endpointSlice = createSlice({
       state.variables = payload ?? {}
     })
     .addCase(editVariables.fulfilled, (state, {payload}) => {
-      state.variables[payload.name] = payload;
+      state.variables = {...state.variables, [payload.name]: payload}
     })
 });
 
