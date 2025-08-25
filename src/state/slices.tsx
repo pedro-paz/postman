@@ -155,14 +155,19 @@ export const endpointSlice = createSlice({
   } as EndpointState,
   reducers: {
     openTab(state:EndpointState, {payload}: PayloadAction<EndpointTab>) {
-      if (state.currentTab && state.currentTab == payload.endpoint?.id) return;
       if (!state.tabs.find(x => x.endpoint.id == payload.endpoint.id))
         state.tabs = [...state.tabs, payload];
       state.currentTab = payload.endpoint.id;
     },
-    closeTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
-      state.tabs = [...state.tabs.filter(x => x.endpoint.id != payload.id)]
-      if (state.currentTab == payload.id)
+    selectTab(state:EndpointState, {payload: endpointId}: PayloadAction<string>) {
+      if (!state.tabs.find(x => x.endpoint.id == endpointId))
+        return;
+
+      state.currentTab = endpointId;
+    },
+    closeTab(state:EndpointState, {payload}: PayloadAction<string>) {
+      state.tabs = [...state.tabs.filter(x => x.endpoint.id != payload)]
+      if (state.currentTab == payload)
         state.currentTab = null
     },
     editCurrentTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
@@ -194,7 +199,7 @@ export const endpointSlice = createSlice({
       state.collections = [...state.collections]
     })
     .addCase(addEndpoint.fulfilled, (state, {payload}) => {
-      const collection = state.collections.find(x => x.id == payload.collectionId);
+    const collection = state.collections.find(x => x.id == payload.collectionId);
       collection.endpoints = [...collection?.endpoints ?? [], payload.newEndpoint]
       state.collections = [...state.collections]
     })
@@ -246,4 +251,4 @@ export const selectCurrentTab = createSelector(
   }
 );
 
-export const {openTab, closeTab, editCurrentTab, setEndpointHeaders } = endpointSlice.actions;
+export const {openTab, closeTab, editCurrentTab, setEndpointHeaders, selectTab} = endpointSlice.actions;

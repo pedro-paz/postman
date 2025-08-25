@@ -2,7 +2,7 @@ import { useDispatch } from "react-redux";
 import CollectionsComponent from "./collections/collections.component";
 import EndpointComponent from "./endpoint/endpoint.component";
 import styles from "./requester.module.scss"
-import TabsComponent from "./tabs/tabs.component";
+import EndpointTabsComponent from "./endpoint-tabs/endpoint-tabs.component";
 import { getCollections, getVariables, saveCurrentEndpoint } from "state/slices";
 import { AppDispatch } from "state/store";
 import { useEffect } from "react";
@@ -19,15 +19,17 @@ const RequesterPage = () => {
         })
     },[])
 
-    return <div className={styles.requesterPage}>
-        <CollectionsComponent/>
-        <div style={{flexGrow:1, position:"relative"}}>
-            <div style={{position:"absolute", right:0, left:0, bottom:0, top: 0}}>
-                <TabsComponent/>
-                <EndpointComponent/>
+    return <>
+        <div className={styles.requesterPage}>
+            <CollectionsComponent/>
+            <div style={{flexGrow:1, position:"relative"}}>
+                <div style={{position:"absolute", right:0, left:0, bottom:0, top: 0}}>
+                    <EndpointTabsComponent/>
+                    <EndpointComponent/>
+                </div>
             </div>
         </div>
-    </div>
+    </>
 }
 
 export default RequesterPage;
