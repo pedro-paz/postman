@@ -49,20 +49,11 @@ const VariableInput = (props: VariableInputProps) => {
     },[tooltip])
 
     useEffect(() => {
-        if (!variable) return;
         const isInputFocused = document.activeElement == inputRef.current;
         const selection = saveSelection(inputRef.current)
         createTokens(inputRef.current)
         isInputFocused && restoreSelection(inputRef.current, selection)
-    },[variable])
-
-
-    useEffect(() => {
-        const isInputFocused = document.activeElement == inputRef.current;
-        const selection = saveSelection(inputRef.current)
-        createTokens(inputRef.current)
-        isInputFocused && restoreSelection(inputRef.current, selection)
-    },[variables])
+    },[variables, variable])
     
     const saveSelection = (containerEl:HTMLDivElement) => {
         try{
