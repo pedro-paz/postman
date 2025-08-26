@@ -5,7 +5,6 @@ import { editCurrentAuthorization, selectCurrentTab } from "state/slices";
 import VariableInput from "components/requester/variable-input/variable-input";
 import { AuthorizationEnum } from "models/requester/authorization";
 
-
 const AuthorizationComponent = () => {
     const {endpoint} = useSelector(selectCurrentTab) ?? {}
     const dispatch = useDispatch<AppDispatch>();
@@ -33,7 +32,6 @@ const AuthorizationComponent = () => {
           ...endpoint.authorization, bearer: value
         }))
     }
-
 
     return <>
         <div>

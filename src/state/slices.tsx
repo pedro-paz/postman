@@ -112,8 +112,10 @@ export const removeEndpoint = createAsyncThunk('endpoint/remove',
 export const performHttpRequest = createAsyncThunk('request/http', 
   async ({endpoint}: {endpoint: Endpoint}, thunkApi) => {
     try {
+      const {endpoint: state} = thunkApi.getState() as { endpoint: EndpointState }
       const { requesterService } = thunkApi.extra as { requesterService: IRequesterService }; 
-      const response = await requesterService.performRequest(endpoint)
+      const variables = Object.keys(state.variables).map(x => state.variables[x]);
+      const response = await requesterService.performRequest(endpoint, variables);
       return { endpoint, response };
     } catch (error) {
       return thunkApi.rejectWithValue(null);

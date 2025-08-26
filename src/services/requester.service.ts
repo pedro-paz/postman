@@ -4,28 +4,62 @@ import RequestResponse   from "models/requester/response";
 import { ipcRenderer } from 'electron'
 import IpcEvent from "constants/ipc-events";
 import { AuthorizationEnum } from "models/requester/authorization";
+import Variable from "models/requester/variable";
 
 class RequesterService implements IRequesterService {
-    async performRequest(endpoint: Endpoint): Promise<RequestResponse> {
-        const headers = Object.assign( {}, ...endpoint.headers
-            .filter(({key}) => key?.trim())
-            .map(({key,value}) => ({[key]: value})));
 
-        const { url, method, authorization } = endpoint;
-        switch (authorization.type) {
+    async performRequest(endpoint: Endpoint, variables: Variable[]): Promise<RequestResponse> {
+        let { url } = endpoint;
+        let { bearer, username, password } = endpoint.authorization ?? {}
+        const headers = endpoint.headers?.map(x => ({key: x.key, value: x.value}))
+
+        //Replace Variables
+        variables.forEach((variable) => {
+            //Url
+            url = this.replaceVariable(url, variable);
+
+            //Authorization
+            if (endpoint.authorization){
+                bearer = this.replaceVariable(bearer, variable)
+                username = this.replaceVariable(username, variable)
+                password = this.replaceVariable(password, variable)
+            }
+
+            //Headers
+            headers.forEach(x => {
+                x.key = this.replaceVariable(x.key, variable)
+                x.value = this.replaceVariable(x.value, variable)
+            })
+        })
+
+        //Headers
+        const requestHeaders = Object.assign({}, ...headers
+            .filter(({ key }) => key?.trim())
+            .map(({ key, value }) => ({ [key]: value }))) as { [key: string]: string };
+            
+
+        //Authorization
+        switch (endpoint.authorization?.type) {
             case AuthorizationEnum.BasicAuth:
-                headers["Authorization"] = btoa(`${authorization.username}:${authorization.password}`);
+                requestHeaders["Authorization"] = btoa(`${username}:${password}`);
                 break;
             case AuthorizationEnum.Jwt:
-                headers["Authorization"] = `Bearer ${authorization.bearer}`;
+                requestHeaders["Authorization"] = `Bearer ${bearer}`;
                 break;
         }
 
         const result = await ipcRenderer.invoke(IpcEvent.Fetch,
-            [{ url, request: { method, headers} }]
+            [{ url, request: { method: endpoint.method, headers} }]
         )
 
         return result;
+    }
+
+    private replaceVariable = (value: string, variable: Variable) => {
+        if (!value) return value;
+        if (!variable.name || !variable.value) return value;
+
+        return value.replace(new RegExp(`{{${variable.name}}}`, "g"), variable.value);
     }
 }
 
