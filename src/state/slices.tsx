@@ -8,6 +8,7 @@ import EndpointTab from "models/requester/tab";
 import Method from "constants/method";
 import Utils from "utils";
 import Variable from "models/requester/variable";
+import { Authorization } from "models/requester/authorization";
 
 
 export const getCollections = createAsyncThunk('collections/get', async (_, thunkApi) => {
@@ -175,6 +176,13 @@ export const endpointSlice = createSlice({
       const isEdit = JSON.stringify(endpoint) != JSON.stringify(payload)
       state.tabs = state.tabs.map(x => x.endpoint.id == payload.id ? {...x, endpoint: payload, isEdit} : x)
     },
+    editCurrentAuthorization(state:EndpointState, {payload}: PayloadAction<Authorization>) {
+      const currentTab = state.tabs.find(x => x.endpoint.id == state.currentTab);
+      const endpoint = currentTab.endpoint;
+      endpoint.authorization = {...payload};
+      currentTab.isEdit = true
+
+    },
     setEndpointHeaders(state: EndpointState, {payload}: PayloadAction<Endpoint>){
       if (payload && !payload?.headers?.length){
         const endpoint = state.tabs.find(x => x.endpoint.id == payload.id).endpoint
@@ -251,4 +259,4 @@ export const selectCurrentTab = createSelector(
   }
 );
 
-export const {openTab, closeTab, editCurrentTab, setEndpointHeaders, selectTab} = endpointSlice.actions;
+export const {openTab, closeTab, editCurrentTab, setEndpointHeaders, selectTab, editCurrentAuthorization} = endpointSlice.actions;

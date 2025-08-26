@@ -1,8 +1,4 @@
-.variableInput[contenteditable=true]:empty:not(:focus):before{
-  content: attr(placeholder);
-  pointer-events: none;
-  display: "block";
-}
+
 
 .variableInput{
   border:1px solid grey;
@@ -12,6 +8,11 @@
 
   & > div{
       padding: 0 5px;
+  }
+  & > div[contenteditable=true]:empty:not(:focus):before{
+    content: attr(placeholder);
+    pointer-events: none;
+    display: "block";
   }
 }
 

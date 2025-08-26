@@ -22,7 +22,7 @@ const EndpointTabsComponent = () => {
             onTabSelected={(onTabSelected)}
             onTabClosed={onTabClosed}
             value={currentTab.endpoint?.id} 
-            values={tabs.map(x => ({title: x.endpoint.name, value: x.endpoint.id, pending: x.isEdit}))}
+            tabs={tabs.map(x => ({title: x.endpoint.name, value: x.endpoint.id, pending: x.isEdit}))}
         />
     
     </>

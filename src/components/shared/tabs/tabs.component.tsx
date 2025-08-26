@@ -1,16 +1,20 @@
+import { useMemo } from "react";
+
 interface TabsProps {
-    values: {title:string, value:string, pending?: boolean}[];
+    tabs: {title:string, value?:string, pending?: boolean}[];
     value: string;
+    onTabSelected: (value: string) => void
     onTabClosed?: (value: string) => void
-    onTabSelected?: (value: string) => void
 }
 
 const TabsComponent = (props: TabsProps) => {
-    const {values, value, onTabClosed, onTabSelected} = props;
+    const {value, onTabClosed, onTabSelected} = props;
+    const tabs = useMemo(() => props.tabs.map(x => ({...x, value: x.value || x.title})), [props.tabs])
+    
     return <>
         <div style={{display:'flex', overflowX:"auto"}}>  
-            {values?.map((current) => 
-                <div key={current.value + current.pending} style={{width:170, display:"flex", flexWrap:"nowrap", fontWeight:"bold"}}  onClick={() => onTabSelected(current.value)}>
+            {tabs?.map((current) => 
+                <div onClick={() => onTabSelected(current.value)} key={current.value + current.pending} style={{width:170, display:"flex", flexWrap:"nowrap", fontWeight:"bold"}}>
                     <span style={{whiteSpace:"nowrap", flexGrow:1, overflow:"hidden", fontWeight: current.value == value ? "500" : "400"}}>
                         {current.title} {current.pending && "*"}
                     </span>

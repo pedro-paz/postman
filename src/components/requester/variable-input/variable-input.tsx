@@ -39,7 +39,7 @@ const VariableInput = (props: VariableInputProps) => {
     useEffect(() => {
         const input = inputRef.current;
         const selection = saveSelection(input)
-        input.innerHTML = value;
+        input.innerHTML = value ?? "";
         const tokensCreated = createTokens(input)
         tokensCreated && restoreSelection(input, selection)
     },[value])
