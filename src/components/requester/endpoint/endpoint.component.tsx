@@ -14,7 +14,8 @@ const EndpointComponent = () => {
     const dispatch = useDispatch<AppDispatch>();
     const tabs = useMemo(() => [
         {title:"Authorization"},
-        {title:"Headers"}
+        {title:"Headers"},
+        {title:"Body"}
     ],[])
 
     const onSendButtonClicked = async () => {       
@@ -32,6 +33,11 @@ const EndpointComponent = () => {
 
     const onTabSelected = (value: string) => {
         setCurrentTab(value)
+    }
+
+    const onBodyChanged = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const body = e.currentTarget.value;
+        dispatch(editCurrentTab({...endpoint, body}))
     }
 
     if(endpoint == null)
@@ -57,6 +63,13 @@ const EndpointComponent = () => {
             <TabsComponent value={currentTab} tabs={tabs} onTabSelected={onTabSelected}></TabsComponent>
             {currentTab == "Headers"       && <HeadersComponent/>}
             {currentTab == "Authorization" && <AuthorizationComponent/> }
+            {currentTab == "Body" && <textarea style={{
+                        width:'100%',
+                        padding:'0',
+                        minHeight:'200px', 
+                        resize:'none'
+                    }} onChange={onBodyChanged} value={endpoint.body}/> }
+
         
             <div>
                 <textarea

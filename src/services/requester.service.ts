@@ -11,7 +11,10 @@ class RequesterService implements IRequesterService {
     async performRequest(endpoint: Endpoint, variables: Variable[]): Promise<RequestResponse> {
         let { url } = endpoint;
         let { bearer, username, password } = endpoint.authorization ?? {}
-        const headers = endpoint.headers?.map(x => ({key: x.key, value: x.value}))
+        const headers = endpoint.headers
+            ?.filter(({key, value}) => key && value)
+            ?.map(x => ({key: x.key, value: x.value}))
+
 
         //Replace Variables
         variables.forEach((variable) => {
@@ -32,6 +35,7 @@ class RequesterService implements IRequesterService {
             })
         })
 
+
         //Headers
         const requestHeaders = Object.assign({}, ...headers
             .filter(({ key }) => key?.trim())
@@ -41,7 +45,7 @@ class RequesterService implements IRequesterService {
         //Authorization
         switch (endpoint.authorization?.type) {
             case AuthorizationEnum.BasicAuth:
-                requestHeaders["Authorization"] = btoa(`${username}:${password}`);
+                requestHeaders["Authorization"] = `Basic ${btoa(`${username}:${password}`)}`
                 break;
             case AuthorizationEnum.Jwt:
                 requestHeaders["Authorization"] = `Bearer ${bearer}`;
@@ -49,7 +53,7 @@ class RequesterService implements IRequesterService {
         }
 
         const result = await ipcRenderer.invoke(IpcEvent.Fetch,
-            [{ url, request: { method: endpoint.method, headers} }]
+            [{ url, request: { method: endpoint.method, headers: requestHeaders, body: endpoint.body} }]
         )
 
         return result;

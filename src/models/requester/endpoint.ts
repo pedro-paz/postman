@@ -8,6 +8,7 @@ interface Endpoint {
     headers: Header[],
     name: string, 
     id: string,
+    body: string;
     authorization: Authorization
 }
 

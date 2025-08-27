@@ -118,7 +118,7 @@ export const performHttpRequest = createAsyncThunk('request/http',
       const response = await requesterService.performRequest(endpoint, variables);
       return { endpoint, response };
     } catch (error) {
-      return thunkApi.rejectWithValue(null);
+      return thunkApi.rejectWithValue(endpoint);
     }
 })
 
@@ -245,6 +245,11 @@ export const endpointSlice = createSlice({
       const {endpoint, response} = payload ?? {};
       state.tabs = state.tabs.map(x => 
         x.endpoint.id == endpoint?.id ? {...x, response: {...response }, loading: false} : x)
+    })
+    .addCase(performHttpRequest.rejected, (state, {payload}) => {
+      const endpoint = payload as Endpoint;
+      const tab = state.tabs.find(x => x.endpoint.id == endpoint?.id);
+      tab.loading = false;
     })
     .addCase(getVariables.fulfilled, (state, {payload}) => {
       state.variables = payload ?? {}
