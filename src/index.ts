@@ -1,5 +1,5 @@
 import IpcEvent from 'constants/ipc-events';
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, session } from 'electron';
 import RequestResponse from 'models/requester/response';
 import Store from 'electron-store';
 
@@ -31,7 +31,17 @@ const createWindow = (): void => {
 
   // Open the DevTools.
   mainWindow.webContents.openDevTools();
+
+
+  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    callback({
+      responseHeaders: Object.assign({
+        "Content-Security-Policy": ["default-src 'self'; worker-src 'self' blob:"]
+      }, details.responseHeaders)
+    });
+  });
 };
+
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.

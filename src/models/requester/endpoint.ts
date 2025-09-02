@@ -9,6 +9,7 @@ interface Endpoint {
     name: string, 
     id: string,
     body: string;
+    script:string;
     authorization: Authorization
 }
 

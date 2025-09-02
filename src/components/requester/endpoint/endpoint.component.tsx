@@ -3,9 +3,10 @@ import Method from "constants/method";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch } from "state/store";
 import { editCurrentTab, performHttpRequest, selectCurrentTab } from "state/slices";
-import VariableInput from "../variable-input/variable-input";
+import VariableInput from "components/requester/variable-input/variable-input";
 import TabsComponent from "components/shared/tabs/tabs.component";
-import HeadersComponent from "./headers/headers..component";
+import ScriptsComponent from "components/requester/endpoint/endpoint-scripts/scripts.component";
+import HeadersComponent from "./headers/headers.component";
 import AuthorizationComponent from "./authorization/authorization.component";
 
 const EndpointComponent = () => {
@@ -15,7 +16,8 @@ const EndpointComponent = () => {
     const tabs = useMemo(() => [
         {title:"Authorization"},
         {title:"Headers"},
-        {title:"Body"}
+        {title:"Body"},
+        {title:"Scripts"}
     ],[])
 
     const onSendButtonClicked = async () => {       
@@ -69,8 +71,9 @@ const EndpointComponent = () => {
                         minHeight:'200px', 
                         resize:'none'
                     }} onChange={onBodyChanged} value={endpoint.body}/> }
+            {currentTab == "Scripts" && <ScriptsComponent/>}
 
-        
+                    
             <div>
                 <textarea
                     placeholder="Response"
