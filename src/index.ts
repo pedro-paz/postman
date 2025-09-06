@@ -33,13 +33,7 @@ const createWindow = (): void => {
   mainWindow.webContents.openDevTools();
 
 
-  session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-    callback({
-      responseHeaders: Object.assign({
-        "Content-Security-Policy": ["default-src 'self'; worker-src 'self' blob:"]
-      }, details.responseHeaders)
-    });
-  });
+
 };
 
 
@@ -68,7 +62,6 @@ app.on('activate', () => {
 //Store
 const store = new Store()
 
-//IPC Events
 
 ipcMain.handle(IpcEvent.Fetch, async (event, [{url, request}]: { url: string, request: RequestInit }[]) => {
   const response = await fetch(url, request);  
