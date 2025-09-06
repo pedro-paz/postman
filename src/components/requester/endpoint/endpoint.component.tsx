@@ -8,9 +8,11 @@ import TabsComponent from "components/shared/tabs/tabs.component";
 import ScriptsComponent from "components/requester/endpoint/endpoint-scripts/scripts.component";
 import HeadersComponent from "./headers/headers.component";
 import AuthorizationComponent from "./authorization/authorization.component";
+import BodyComponent from "./body/body.component";
+import ResponseComponent from "./response/response.component";
 
 const EndpointComponent = () => {
-    const {endpoint, response, loading} = useSelector(selectCurrentTab) ?? {}
+    const {endpoint, loading} = useSelector(selectCurrentTab) ?? {}
     const [currentTab, setCurrentTab] = useState<string>("Authorization");
     const dispatch = useDispatch<AppDispatch>();
     const tabs = useMemo(() => [
@@ -37,11 +39,6 @@ const EndpointComponent = () => {
         setCurrentTab(value)
     }
 
-    const onBodyChanged = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        const body = e.currentTarget.value;
-        dispatch(editCurrentTab({...endpoint, body}))
-    }
-
     if(endpoint == null)
         return <div>No endpoint</div>
 
@@ -61,32 +58,18 @@ const EndpointComponent = () => {
                 />
                 <button onClick={onSendButtonClicked} disabled={loading}>Send</button>
             </div>
-
-            <TabsComponent value={currentTab} tabs={tabs} onTabSelected={onTabSelected}></TabsComponent>
-            {currentTab == "Headers"       && <HeadersComponent/>}
-            {currentTab == "Authorization" && <AuthorizationComponent/> }
-            {currentTab == "Body" && <textarea style={{
-                        width:'100%',
-                        padding:'0',
-                        minHeight:'200px', 
-                        resize:'none'
-                    }} onChange={onBodyChanged} value={endpoint.body}/> }
-            {currentTab == "Scripts" && <ScriptsComponent/>}
-
-                    
-            <div>
-                <textarea
-                    placeholder="Response"
-                    disabled 
-                    value={loading ? "Loading..." : response?.body ?? ""}
-                    style={{
-                        width:'100%',
-                        padding:'0',
-                        minHeight:'200px', 
-                        resize:'none'
-                    }}  
-                />
+            
+            <div style={{display:'flex'}}>
+                <div style={{width:'50%'}}>
+                    <TabsComponent value={currentTab} tabs={tabs} onTabSelected={onTabSelected}/>
+                    {currentTab == "Headers"       && <HeadersComponent/>}
+                    {currentTab == "Authorization" && <AuthorizationComponent/> }
+                    {currentTab == "Body" && <BodyComponent/> }
+                    {currentTab == "Scripts" && <ScriptsComponent/>}
+                </div>
+                <ResponseComponent />
             </div>
+
         </div>
     </>
 }
