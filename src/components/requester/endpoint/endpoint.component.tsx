@@ -61,16 +61,17 @@ const EndpointComponent = () => {
                 <button onClick={onSendButtonClicked} disabled={loading}>Send</button>
             </div>
 
-
             <div style={{ display:'flex', flexGrow:1, position:'relative'}}>
                 {/* TABS */}
                 <div style={{width:'50%',height:'100%', position:'relative'}}>
-                    <div style={{position:'absolute', inset:0, background:'grey'}}>
+                    <div style={{position:'absolute', inset:0, background:'grey', display:'flex', flexDirection:'column'}}>
                         <TabsComponent value={currentTab} tabs={tabs} onTabSelected={onTabSelected}/>
-                        {currentTab == "Headers"       && <HeadersComponent/>}
-                        {currentTab == "Authorization" && <AuthorizationComponent/> }
-                        {currentTab == "Body" && <BodyComponent/> }
-                        {currentTab == "Scripts" && <ScriptsComponent/>}
+                        <div style={{position:'relative', flexGrow:1}}>
+                            {currentTab == "Headers"       && <HeadersComponent/>}
+                            {currentTab == "Authorization" && <AuthorizationComponent/> }
+                            {currentTab == "Body" && <BodyComponent/> }
+                            {currentTab == "Scripts" && <ScriptsComponent/>}
+                        </div>
                     </div>
                 </div>
 
