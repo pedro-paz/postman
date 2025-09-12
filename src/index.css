@@ -8,8 +8,14 @@ body {
   left:0;
   top:0;
   position:absolute;
+  overflow:hidden;
 }
 
 body > div {
   height: 100%;
+}
+
+.ace_editor{
+  height:100%!important;
+  width:100%!important;
 }

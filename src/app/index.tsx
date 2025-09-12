@@ -14,7 +14,7 @@ export const App = () => {
   return <>
       <Provider store={store}>
         <ServiceProvider {...services}>
-          <AppRouter />
+        <AppRouter />
         </ServiceProvider>
       </Provider>
   </>;
