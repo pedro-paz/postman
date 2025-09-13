@@ -9,7 +9,6 @@ const ResponseComponent = () => {
         <EditorComponent 
             value={response?.body ?? ""}
             formatJson
-            readOnly
         />
     </>
 }

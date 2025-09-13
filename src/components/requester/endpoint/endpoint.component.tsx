@@ -65,7 +65,7 @@ const EndpointComponent = () => {
                 
             <ResizableComponent style={{ display:'flex', flexGrow:1, position:'relative'}}>
                 {/* TABS */}
-                <div style={{width:'50%', height:'100%', position:'relative'}}>
+                <div style={{width:'50%', height:'100%', position:'relative', minWidth:'30%'}}>
                     <div style={{position:'absolute', inset:0, background:'grey', display:'flex', flexDirection:'column'}}>
                         <TabsComponent value={currentTab} tabs={tabs} onTabSelected={onTabSelected}/>
                         <div style={{position:'relative', flexGrow:1}}>
@@ -78,7 +78,7 @@ const EndpointComponent = () => {
                 </div>
 
                 {/* RESPONSE */}
-                <div style={{width:'50%', height:'100%', position:'relative'}}>
+                <div style={{width:'50%', height:'100%', position:'relative', minWidth:'30%'}}>
                     <div style={{position:'absolute', inset:0, background:'pink'}}>
                         <ResponseComponent />
                     </div>

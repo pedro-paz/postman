@@ -22,10 +22,10 @@ const RequesterPage = () => {
 
     return <>
         <ResizableComponent className={styles.requesterPage}>
-            <div style={{width:'20%', height:'100%'}}>
+            <div style={{width:'20%', height:'100%', minWidth: 200}}>
                 <CollectionsComponent/>
             </div>
-            <div style={{width:'80%', position:"relative", background:'red'}}>
+            <div style={{width:'80%', position:"relative", background:'red', minWidth: '60%'}}>
                 <div style={{position:"absolute", right:0, left:0, bottom:0, top: 0, display:'flex', flexDirection:'column'}}>
                     <EndpointTabsComponent/>
                     <EndpointComponent/>
