@@ -77,7 +77,7 @@ const CollectionsComponent = () => {
     },[rename])
 
     return (
-        <div style={{background:'blue', overflow:'hidden auto'}}>
+        <div style={{background:'blue', overflow:'hidden auto', height:'100%'}}>
             <div style={{display:"flex", position:'sticky', top:0}}>
                 <button onClick={onAddCollectionClicked}>Add</button>
                 <input value={search} placeholder="Search Collection" onChange={onSearchChange}></input>

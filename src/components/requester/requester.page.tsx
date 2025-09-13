@@ -21,15 +21,17 @@ const RequesterPage = () => {
     },[])
 
     return <>
-        <div className={styles.requesterPage}>
-            <CollectionsComponent/>
-            <div style={{flexGrow:1, position:"relative", background:'red'}}>
+        <ResizableComponent className={styles.requesterPage}>
+            <div style={{width:'20%', height:'100%'}}>
+                <CollectionsComponent/>
+            </div>
+            <div style={{width:'80%', position:"relative", background:'red'}}>
                 <div style={{position:"absolute", right:0, left:0, bottom:0, top: 0, display:'flex', flexDirection:'column'}}>
                     <EndpointTabsComponent/>
                     <EndpointComponent/>
                 </div>
             </div>
-        </div>
+        </ResizableComponent>
     </>
 }
 

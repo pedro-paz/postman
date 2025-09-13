@@ -1,4 +1,5 @@
-import { Children, cloneElement, CSSProperties, ReactElement, useRef, useState } from "react";
+import { Children, cloneElement, CSSProperties, ReactElement, useMemo, useRef, useState } from "react";
+import Utils from "utils";
 
 interface ResizableComponentProps{
     children: ReactElement<{style:CSSProperties}>[],
@@ -9,10 +10,11 @@ interface ResizableComponentProps{
 const ResizableComponent = ({ className, children, style }: ResizableComponentProps) => {
     const resizing = useRef(false);
     const [resize, setResize] = useState<number>(null);
+    const id = useMemo(() => Utils.CreateId(), [])
 
     const onMouseDown = (event:React.MouseEvent) => {
         const element = event.target as HTMLElement;
-        if (element?.className == "drag"){
+        if (element?.className == `drag${id}`){
             resizing.current = true;
         }
     }
@@ -57,7 +59,7 @@ const ResizableComponent = ({ className, children, style }: ResizableComponentPr
                     {
                         index != Children.count(children) - 1 && 
                         <div 
-                            className="drag" 
+                            className={`drag${id}`} 
                             style={{
                                 width:'6px', 
                                 cursor:'e-resize', 
