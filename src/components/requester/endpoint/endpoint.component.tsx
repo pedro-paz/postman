@@ -10,11 +10,13 @@ import HeadersComponent from "./headers/headers.component";
 import AuthorizationComponent from "./authorization/authorization.component";
 import BodyComponent from "./body/body.component";
 import ResponseComponent from "./response/response.component";
+import ResizableComponent from "../resizable/resizable.component";
 
 const EndpointComponent = () => {
     const {endpoint, loading} = useSelector(selectCurrentTab) ?? {}
     const [currentTab, setCurrentTab] = useState<string>("Authorization");
     const dispatch = useDispatch<AppDispatch>();
+ 
     const tabs = useMemo(() => [
         {title:"Authorization"},
         {title:"Headers"},
@@ -38,13 +40,12 @@ const EndpointComponent = () => {
     const onTabSelected = (value: string) => {
         setCurrentTab(value)
     }
-
+    
     if(endpoint == null)
         return <div>No endpoint</div>
 
     return <>
         <div style={{background:'purple', flexGrow:1, display:'flex', flexDirection:'column'}}>
-
             {/* URL COMPONENT */}
             <div style={{display:"flex"}}>
                 <select value={endpoint.method} onChange={onMethodChanged}>
@@ -61,9 +62,10 @@ const EndpointComponent = () => {
                 <button onClick={onSendButtonClicked} disabled={loading}>Send</button>
             </div>
 
-            <div style={{ display:'flex', flexGrow:1, position:'relative'}}>
+                
+            <ResizableComponent style={{ display:'flex', flexGrow:1, position:'relative'}}>
                 {/* TABS */}
-                <div style={{width:'50%',height:'100%', position:'relative'}}>
+                <div style={{width:'50%', height:'100%', position:'relative'}}>
                     <div style={{position:'absolute', inset:0, background:'grey', display:'flex', flexDirection:'column'}}>
                         <TabsComponent value={currentTab} tabs={tabs} onTabSelected={onTabSelected}/>
                         <div style={{position:'relative', flexGrow:1}}>
@@ -81,7 +83,8 @@ const EndpointComponent = () => {
                         <ResponseComponent />
                     </div>
                 </div>
-            </div>
+                
+            </ResizableComponent>
 
         </div>
     </>

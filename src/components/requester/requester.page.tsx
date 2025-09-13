@@ -6,6 +6,7 @@ import EndpointTabsComponent from "./endpoint-tabs/endpoint-tabs.component";
 import { getCollections, getVariables, saveCurrentEndpoint } from "state/slices";
 import { AppDispatch } from "state/store";
 import { useEffect } from "react";
+import ResizableComponent from "./resizable/resizable.component";
 
 const RequesterPage = () => {
     const dispatch = useDispatch<AppDispatch>();
