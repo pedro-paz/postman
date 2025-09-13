@@ -15,12 +15,14 @@ const ResizableComponent = ({ className, children, style }: ResizableComponentPr
     const onMouseDown = (event:React.MouseEvent) => {
         const element = event.target as HTMLElement;
         if (element?.className == `drag${id}`){
+            event.preventDefault()
             resizing.current = true;
         }
     }
 
     const onMouseCapture = (event:React.MouseEvent) => {
         if (resizing.current){
+            event.preventDefault()
             const parent = event.currentTarget;
             const position = event.clientX;
             const left  = Math.floor(parent.getBoundingClientRect().left);
@@ -42,7 +44,7 @@ const ResizableComponent = ({ className, children, style }: ResizableComponentPr
 
     return <>
         <div 
-            style={{display:'flex', ...style}} 
+            style={{display:'flex', position:'relative', ...style}} 
             className={className}
             onMouseLeave={onMouseLeave}
             onMouseUp={onMouseUp} 
@@ -51,7 +53,8 @@ const ResizableComponent = ({ className, children, style }: ResizableComponentPr
              {Children.map(children, (child, index) => {       
                 return <>
                     {cloneElement(child,
-                        {style:{
+                        {
+                            style:{
                             ...child.props.style, 
                             width:resize ? `${(index == 0 ? resize : (100 - resize))}%` : child.props.style?.width
                         }}
@@ -59,14 +62,24 @@ const ResizableComponent = ({ className, children, style }: ResizableComponentPr
                     {
                         index != Children.count(children) - 1 && 
                         <div 
-                            className={`drag${id}`} 
                             style={{
-                                width:'6px', 
-                                cursor:'e-resize', 
+                                width:0, 
                                 height:'100%', 
-                                background:'black'
+                                position:'relative',
                             }}
-                        />
+                        >
+                            <div
+                                className={`drag${id}`} 
+                                style={{
+                                    position:'absolute', 
+                                    left:-9,
+                                    width:18, 
+                                    zIndex:10, 
+                                    cursor:'e-resize',
+                                    height:'100%',
+                                    opacity:0
+                                }}/>
+                        </div>
                     }
                 </>;
               })}
