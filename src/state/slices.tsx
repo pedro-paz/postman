@@ -173,6 +173,11 @@ export const endpointSlice = createSlice({
       if (state.currentTab == payload)
         state.currentTab = null
     },
+    switchTabs(state:EndpointState, {payload}: PayloadAction<{from: number, to: number}>){
+      const fromTab = state.tabs[payload.from]
+      state.tabs[payload.from] = state.tabs[payload.to]
+      state.tabs[payload.to] = fromTab;
+    },
     editCurrentTab(state:EndpointState, {payload}: PayloadAction<Endpoint>) {
       const endpoint = state.tabs.find(x => x.endpoint.id == payload.id)
       const isEdit = JSON.stringify(endpoint) != JSON.stringify(payload)
@@ -266,4 +271,4 @@ export const selectCurrentTab = createSelector(
   }
 );
 
-export const {openTab, closeTab, editCurrentTab, setEndpointHeaders, selectTab, editCurrentAuthorization} = endpointSlice.actions;
+export const {switchTabs, openTab, closeTab, editCurrentTab, setEndpointHeaders, selectTab, editCurrentAuthorization} = endpointSlice.actions;
