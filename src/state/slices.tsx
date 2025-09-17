@@ -109,6 +109,18 @@ export const removeEndpoint = createAsyncThunk('endpoint/remove',
     }
 })
 
+export const cloneEndpoint = createAsyncThunk('endpoint/clone', 
+  async ({collectionId, endpoint}: {collectionId: string, endpoint: Endpoint}, thunkApi) => {
+    try {
+      const clone = {...endpoint, id: Utils.CreateId(), name: `${endpoint.name} - Clone`}
+      const { storageService } = thunkApi.extra as { storageService: IStorageService }; 
+      await storageService.addEndpoint(collectionId, clone)
+      return {collectionId, clone}
+    } catch (error) {
+      return thunkApi.rejectWithValue(null);
+    }
+})
+
 export const performHttpRequest = createAsyncThunk('request/http', 
   async ({endpoint}: {endpoint: Endpoint}, thunkApi) => {
     try {
@@ -218,6 +230,11 @@ export const endpointSlice = createSlice({
       collection.endpoints = [...collection?.endpoints ?? [], payload.newEndpoint]
       state.collections = [...state.collections]
     })
+    .addCase(cloneEndpoint.fulfilled, (state, {payload}) => {
+      const collection = state.collections.find(x => x.id == payload.collectionId);
+      collection.endpoints = [...collection?.endpoints ?? [], payload.clone]
+      state.collections = [...state.collections]
+    })
     .addCase(saveCurrentEndpoint.fulfilled, (state, {payload}) => {
       const collection = state.collections.find(x => x.id == payload.collectionId);
       collection.endpoints = collection.endpoints.map(x => x.id == payload.endpoint.id ? payload.endpoint : x)
@@ -271,4 +288,12 @@ export const selectCurrentTab = createSelector(
   }
 );
 
-export const {switchTabs, openTab, closeTab, editCurrentTab, setEndpointHeaders, selectTab, editCurrentAuthorization} = endpointSlice.actions;
+export const {
+  switchTabs, 
+  openTab, 
+  closeTab, 
+  editCurrentTab, 
+  setEndpointHeaders, 
+  selectTab, 
+  editCurrentAuthorization,
+} = endpointSlice.actions;

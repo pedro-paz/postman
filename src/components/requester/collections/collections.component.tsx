@@ -1,7 +1,7 @@
 import Collection from "models/requester/collection";
 import { ChangeEvent, useEffect, useState } from 'react';
 import Endpoint from "models/requester/endpoint";
-import { addCollection, addEndpoint, openTab, removeCollection, removeEndpoint, renameCollection, renameEndpoint } from "state/slices";
+import { addCollection, addEndpoint, cloneEndpoint, openTab, removeCollection, removeEndpoint, renameCollection, renameEndpoint } from "state/slices";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "state/store";
 
@@ -65,7 +65,12 @@ const CollectionsComponent = () => {
 
     const onEndpointClicked = (collectionId: string, endpoint:Endpoint) => {
         dispatch(openTab({collectionId, endpoint}))
-    }   
+    }  
+    
+    const onCloneClicked = (e: React.MouseEvent, collectionId: string, endpoint:Endpoint) => {
+        dispatch(cloneEndpoint({collectionId, endpoint}))
+        e.stopPropagation()
+    }  
 
     const onRenameClicked = (e: React.MouseEvent, id: string, value: string) => {
         setRename({id, value}); 
@@ -118,6 +123,7 @@ const CollectionsComponent = () => {
 
                                          }
                                     </div>
+                                    <button title="Clone Endpoint"  style={{fontSize:8, fontWeight:"bold"}} onClick={(e) => {onCloneClicked(e,collection.id, endpoint)}}>C</button>
                                     <button title="Rename Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={(e) => {onRenameClicked(e,endpoint.id, endpoint.name)}}>R</button>
                                     <button title="Remove Endpoint" style={{fontSize:8, fontWeight:"bold"}} onClick={(e) => onRemoveEndpointClicked(e, collection.id, endpoint.id)}>x</button>
                                 </div>
