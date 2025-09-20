@@ -32,8 +32,13 @@ const EditorComponent = ({ onChange, readOnly, value, formatJson }:EditorCompone
 
     useEffect(() => {
     if (value && formatJson) {
-        const parsedJson = JSON.parse(value);
-        setFormatted(JSON.stringify(parsedJson, null, 2))
+        try{
+            const parsedJson = JSON.parse(value);
+            setFormatted(JSON.stringify(parsedJson, null, 2))
+        }
+        catch(e){
+            setFormatted(value)
+        }
     }
     }, [editorRef.current, value]);
 

@@ -10,7 +10,8 @@ interface Endpoint {
     id: string,
     body: string;
     script:string;
-    authorization: Authorization
+    authorization: Authorization;
+    index: number;
 }
 
 export default Endpoint;

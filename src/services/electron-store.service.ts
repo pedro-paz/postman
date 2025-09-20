@@ -8,16 +8,25 @@ import Utils from "utils";
 import Variable from "models/requester/variable";
 
 class ElectronStoreService implements IStorageService {
-    //Colections
+    //Collections
     async getCollections(): Promise<Collection[]> {
         const rawCollections: Record<string, Collection> = await ipcRenderer.invoke(IpcEvent.GetElectronStore, [{ namespace: NameSpaces.Collections }]);
         const rawEndpoints: Record<string, Record<string, Endpoint>> = await ipcRenderer.invoke(IpcEvent.GetElectronStore, [{ namespace: NameSpaces.Endpoints }]);
-        const collections = Object.keys(rawCollections).map(x => rawCollections[x])
+        const collections = Object.keys(rawCollections ?? {})?.map(x => rawCollections[x])?.sort((a,b) => a.index - b.index) ?? []
         collections.forEach(collection => {
             if (rawEndpoints[collection.id])
-                collection.endpoints = Object.keys(rawEndpoints[collection.id])?.map(endpointId => rawEndpoints[collection.id][endpointId]) ?? []
+                collection.endpoints = 
+                    Object.keys(rawEndpoints[collection.id])
+                    ?.map(endpointId => rawEndpoints[collection.id][endpointId])
+                    ?.map((endpoint) => ({...endpoint }))
+                    ?.sort((a,b) => a.index - b.index) ?? []
         })
         return collections;
+    }
+
+    async getCollection(collectionId: string): Promise<Collection> {
+        const collections = await this.getCollections();
+        return collections.find(x => x.id == collectionId)
     }
 
     async removeCollection(collectionId: string): Promise<boolean> {
@@ -51,7 +60,10 @@ class ElectronStoreService implements IStorageService {
 
     //Endpoints
     async addEndpoint(collectionId: string, endpoint: Endpoint): Promise<boolean> {
-        endpoint.id = endpoint.id ?? Utils.CreateId()
+        const collection = await this.getCollection(collectionId); 
+        endpoint.id = Utils.CreateId()
+        endpoint.index = (collection?.endpoints?.sort((a,b) => a.index - b.index).pop()?.index ?? 0) + 1;
+
         await ipcRenderer.invoke(IpcEvent.SetElectronStore, [{
             namespace: `${NameSpaces.Endpoints}.${collectionId}.${endpoint.id}`,
             data: endpoint
@@ -81,6 +93,37 @@ class ElectronStoreService implements IStorageService {
         }])
         return true
     } 
+
+    async moveEndpoint(fromCollectionId: string, movedEndpoint: Endpoint, toCollectionId: string, toIndex: number): Promise<Collection[]> {
+        const toCollection = await this.getCollection(toCollectionId);
+        const endpoints = toCollection.endpoints.filter(x => x.id != movedEndpoint.id);
+
+        //Add Endpoint To Destination Collection
+        if (fromCollectionId != toCollectionId)
+            await ipcRenderer.invoke(IpcEvent.SetElectronStore, [{
+                namespace: `${NameSpaces.Endpoints}.${toCollectionId}.${movedEndpoint.id}`,
+                data: movedEndpoint
+            }])
+
+        //Add Endpoint At Given Position
+        endpoints.splice(toIndex < 0 ? 0 : toIndex, 0, movedEndpoint); 
+
+        //Patch Index of Destination Collection Endpoints
+        endpoints.forEach(async (endpoint,index) => {
+            await ipcRenderer.invoke(IpcEvent.SetElectronStore, [{
+                namespace: `${NameSpaces.Endpoints}.${toCollectionId}.${endpoint.id}.index`,
+                data: index
+            }])
+        });
+
+        //Remove Endpoint from Original Collection
+        if (fromCollectionId != toCollectionId)
+            await ipcRenderer.invoke(IpcEvent.DeleteElectronStore, [{
+                namespace: `${NameSpaces.Endpoints}.${fromCollectionId}.${movedEndpoint.id}`,
+            }])
+    
+        return this.getCollections();
+    }
 
     //Variables
     async getVariables(): Promise<Record<string, Variable>> {

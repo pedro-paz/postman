@@ -1,7 +1,7 @@
 import Collection from "models/requester/collection";
-import { ChangeEvent, useEffect, useState } from 'react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import Endpoint from "models/requester/endpoint";
-import { addCollection, addEndpoint, cloneEndpoint, openTab, removeCollection, removeEndpoint, renameCollection, renameEndpoint } from "state/slices";
+import { addCollection, addEndpoint, cloneEndpoint, moveEndpoint, openTab, removeCollection, removeEndpoint, renameCollection, renameEndpoint } from "state/slices";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "state/store";
 
@@ -9,6 +9,8 @@ const CollectionsComponent = () => {
     const [ listedCollections, setListedCollections ] = useState<Collection[]>([])
     const [ rename, setRename] = useState<{id: string, value: string}>(null);
     const [ search, setSearch ] = useState("");
+    const [ moveIndicator, setMoveIndicator] = useState<{above?:boolean, id: string}>(null);
+    const draggedItem = useRef<{collectionId: string, endpoint: Endpoint}>(null);
     const collections = useSelector<RootState>(state => state.endpoint.collections) as Collection[]
     const dispatch = useDispatch<AppDispatch>();
 
@@ -77,21 +79,74 @@ const CollectionsComponent = () => {
         e.stopPropagation()
     }
 
-    useEffect(() => {
-        console.log(rename)
-    },[rename])
+    const handleDragStart = (event:React.DragEvent<HTMLDivElement>, collectionId: string, endpoint:Endpoint ) => {
+        draggedItem.current = {collectionId, endpoint};
+    };
+
+    const handleDragOverCollection = (event:React.DragEvent<HTMLDivElement>, collectionId :string ) => {
+        event.preventDefault()
+        setMoveIndicator({id: collectionId})
+    };
+
+    const handleDropCollection = (event:React.DragEvent<HTMLDivElement>, toCollectionId: string) => {
+        event.preventDefault();
+        const {collectionId: fromCollectionId, endpoint: fromEndpoint} = draggedItem.current;
+        
+        dispatch(moveEndpoint({
+            fromCollectionId, 
+            fromEndpoint,
+            toCollectionId,
+            toIndex: 0
+        }))
+    };
+
+    const handleDragOverEndpoint = (event:React.DragEvent<HTMLDivElement>, endpoint:Endpoint) => {
+        event.preventDefault()
+        const elementRect = event.currentTarget.getBoundingClientRect();
+        const moveAbove = (elementRect.height / 2) > event.clientY - elementRect.y;
+        setMoveIndicator({above: moveAbove, id: endpoint.id})
+    };
+
+    const handleDropEndpoint = (event:React.DragEvent<HTMLDivElement>, toCollectionId: string, endpoint: Endpoint, index:number) => {
+        event.preventDefault();
+        const {collectionId: fromCollectionId, endpoint: fromEndpoint} = draggedItem.current;
+
+        const elementRect = event.currentTarget.getBoundingClientRect();
+        const moveAbove = (elementRect.height / 2) > event.clientY - elementRect.y;
+        const toIndex = index + (moveAbove ? 0 : 1)
+        
+        dispatch(moveEndpoint({
+            fromCollectionId, 
+            fromEndpoint,
+            toCollectionId,
+            toIndex
+        }))
+    };
 
     return (
         <div style={{background:'blue', overflow:'hidden auto', height:'100%'}}>
-            <div style={{display:"flex", position:'sticky', top:0}}>
+            <div style={{display:"flex", position:'sticky', top:0, zIndex: 2}}>
                 <button onClick={onAddCollectionClicked}>Add</button>
                 <input value={search} placeholder="Search Collection" onChange={onSearchChange}></input>
             </div>
             <div>
                 {listedCollections?.map((collection) =>
                     <div key={collection.id}>
-                        <div style={{display:'flex'}}>
-                            <div style={{flexGrow:1, marginRight:5}}>
+                        <div style={{display:'flex', position:'relative'}}>
+                            {moveIndicator?.id == collection.id &&
+                                <div style={{
+                                    position:'absolute', 
+                                    left:0, 
+                                    right: 0, 
+                                    bottom: -2,
+                                    height: 4, 
+                                    background:'black'
+                                }}/>
+                            }
+                            <div
+                                onDragOver={(e) => handleDragOverCollection(e, collection.id)}
+                                onDrop={(e) => handleDropCollection(e, collection.id)}
+                                style={{flexGrow:1, marginRight:5}}>
                                 {rename && rename.id == collection.id ?
                                     <input 
                                         onBlur={() => onCollectionNameChanged(collection.id)} 
@@ -107,9 +162,34 @@ const CollectionsComponent = () => {
                             <button title="Add Endpoint" onClick ={() => onNewEndpointClicked(collection.id)}>+</button>
                             <button title="Remove Collection" onClick ={() => onRemoveCollectionClicked(collection.id)}>x</button>
                         </div>
-                        <div style={{marginLeft:10}}>
-                            {collection.endpoints?.map(endpoint => 
-                                <div onClick={() => onEndpointClicked(collection.id, endpoint)} key={endpoint.id} style={{display:'flex', fontSize:12}}>
+                        <div style={{marginLeft:10,}}>
+                            {collection.endpoints?.map((endpoint,index) => 
+                                <div 
+                                    draggable 
+                                    onDragStart={(e) => handleDragStart(e, collection.id, endpoint)}
+                                    onDragOver={(e) => handleDragOverEndpoint(e, endpoint)}
+                                    onDrop={(e) => handleDropEndpoint(e, collection.id, endpoint, index)}
+                                    onClick={() => onEndpointClicked(collection.id, endpoint)} 
+                                    onDragEnd={() => setMoveIndicator(null)}
+                                    key={endpoint.id}   
+                                    style={{
+                                        display:'flex', 
+                                        fontSize:12, 
+                                        height:25, 
+                                        position:'relative',
+                                    }}
+                                >
+                                    {moveIndicator?.id == endpoint.id && 
+                                        <div style={{
+                                            position:'absolute', 
+                                            left:0, 
+                                            right: 0, 
+                                            top: moveIndicator.above ? -2 : 'unset',
+                                            bottom: !moveIndicator.above ? -2 : 'unset',
+                                            height: 4, 
+                                            background:'black'
+                                        }}/>
+                                    }
                                     <div style={{marginRight:2}}>{endpoint.method}</div>
                                     <div style={{flexGrow:1}}>
                                         {rename && rename.id == endpoint.id ?

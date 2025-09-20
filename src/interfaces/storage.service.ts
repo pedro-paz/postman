@@ -8,12 +8,14 @@ export default interface IStorageService {
     addCollection(collection: Collection): Promise<boolean>;
     removeCollection(collectionId: string): Promise<boolean>;
     renameCollection(collectionId: string, name: string): Promise<boolean>
+    getCollection(collectionId: string): Promise<Collection>
 
     //endpoint
     addEndpoint(collectionId:string, endpoint: Endpoint) : Promise<boolean>;
     editEndpoint(collectionId: string, endpoint: Endpoint): Promise<boolean>;
     removeEndpoint(collectionId: string, endpointId: string): Promise<boolean>;
     renameEndpoint(collectionId: string, endpointId: string, name:string): Promise<boolean>
+    moveEndpoint(fromCollectionId: string, fromEndpoint: Endpoint, toCollectionId: string, toIndex: number): Promise<Collection[]>;
 
     //variables
     getVariables(): Promise<Record<string, Variable>>
