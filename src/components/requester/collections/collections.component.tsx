@@ -162,7 +162,7 @@ const CollectionsComponent = () => {
                             <button title="Add Endpoint" onClick ={() => onNewEndpointClicked(collection.id)}>+</button>
                             <button title="Remove Collection" onClick ={() => onRemoveCollectionClicked(collection.id)}>x</button>
                         </div>
-                        <div style={{marginLeft:10,}}>
+                        <div>
                             {collection.endpoints?.map((endpoint,index) => 
                                 <div 
                                     draggable 
@@ -177,6 +177,7 @@ const CollectionsComponent = () => {
                                         fontSize:12, 
                                         height:25, 
                                         position:'relative',
+                                        paddingLeft:10
                                     }}
                                 >
                                     {moveIndicator?.id == endpoint.id && 
